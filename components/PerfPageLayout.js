@@ -189,6 +189,28 @@ export default function PerfPageLayout({
           <div style={{ textAlign: "center", padding: "1rem", fontSize: "0.9rem", color: "#555" }}>
             <div>© {new Date().getFullYear()} Yontz Law, PLLC.</div>
 
+            <div style={{ margin: "0.75rem 0" }}>
+              <a
+                href="https://www.google.com/preferences/source?q=www.phoenixazbankruptcyattorney.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Add Yontz Law as a preferred source on Google (opens in a new tab)"
+                style={{
+                  display: "inline-block",
+                  padding: "8px 14px",
+                  border: "1px solid #0656d3",
+                  borderRadius: "6px",
+                  backgroundColor: "#fff",
+                  color: "#0656d3",
+                  fontWeight: 600,
+                  lineHeight: 1.4,
+                  textDecoration: "none",
+                }}
+              >
+                Add as a preferred source on Google
+              </a>
+            </div>
+
             <div style={{ marginTop: "0.5rem" }}>
               <a href="mailto:help@ylglaw.com" style={{ color: "#555", textDecoration: "none" }}>
                 help@ylglaw.com
