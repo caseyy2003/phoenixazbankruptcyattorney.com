@@ -108,7 +108,58 @@ const useStyles = makeStyles((theme) => ({
     verticalAlign: 'top',
     color: '#333',
   },
-  
+  chapter13Glance: {
+    margin: "24px 0 32px",
+    overflow: "hidden",
+    border: "1px solid #c8dce9",
+    borderRadius: 14,
+    backgroundColor: "#f4f8fb",
+  },
+  chapter13GlanceTitle: {
+    margin: 0,
+    padding: "18px clamp(16px, 4vw, 24px)",
+    backgroundColor: "#0b3b60",
+    color: "#fff",
+    fontSize: "clamp(1.2rem, 2.8vw, 1.55rem)",
+    fontWeight: 800,
+    lineHeight: 1.25,
+  },
+  chapter13GlanceUpdate: {
+    margin: 0,
+    padding: "12px clamp(16px, 4vw, 24px)",
+    borderBottom: "1px solid #c8dce9",
+    backgroundColor: "#deedf8",
+    color: "#163b58",
+    lineHeight: 1.55,
+  },
+  chapter13GlanceGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: 12,
+    margin: 0,
+    padding: "clamp(12px, 3vw, 20px)",
+    "@media (max-width: 600px)": {
+      gridTemplateColumns: "1fr",
+      gap: 8,
+    },
+  },
+  chapter13GlanceCard: {
+    padding: "12px 14px",
+    border: "1px solid #dbe6ee",
+    borderRadius: 9,
+    backgroundColor: "#fff",
+    "& dt": {
+      margin: "0 0 4px",
+      color: "#0b3b60",
+      fontWeight: 800,
+      lineHeight: 1.35,
+    },
+    "& dd": {
+      margin: 0,
+      color: "#334155",
+      lineHeight: 1.5,
+    },
+  },
 }));
 
 export default function Chapter13Az() {
@@ -151,11 +202,11 @@ export default function Chapter13Az() {
       >
         Casey Yontz
       </a>
-      , Attorney (18+ years bankruptcy experience)
+      , Attorney (18+ years of bankruptcy experience)
     </div>
     <div>
       <time dateTime="2025-04-24" itemProp="dateModified">
-        Last updated: April 24, 2026
+        Last updated: December 3, 2026
       </time>
     </div>
     <div style={{ marginTop: "0.5rem" }}>
@@ -171,118 +222,92 @@ export default function Chapter13Az() {
 </div>
 
 <p>
-  When money gets tight, everything starts to feel like it’s happening at once:
-  collection calls, overdue notices, a mortgage that’s slipping behind, or a car
-  payment you can’t miss. If you have steady income but your bills no longer fit
-  your budget, <strong>chapter 13 bankruptcy Arizona</strong> can give you a
-  structured way to catch up and move forward while working to protect the
-  things you’ve built.
+When you file Chapter 13 bankruptcy in Arizona, you open the door to resolving several different kinds of debt issues. 
 </p>
-
 <p>
-  Chapter 13 is a court-supervised repayment plan under federal bankruptcy law.
-  Instead of wiping the slate clean right away, <strong>chapter 13 Arizona</strong>{" "}
-  typically reorganizes your debts into one plan payment you make each month
-  (often paid to a chapter 13 trustee). Most plans run <strong>three to five years</strong>.
-  Once you file, an <strong>automatic stay</strong> generally stops most collection
-  actions while the case is pending—though some obligations (like child support)
-  still continue.
+  Chapter 13 involves a court-supervised repayment plan that can help
+  you catch up on missed payments, pay off certain secured debts,
+  taxes, domestic support obligations, and ultimately discharge
+  qualifying unsecured debts, if you finish your plan. 
 </p>
-
-<p>
-  Because the rules and paperwork matter, many people choose to talk with an{" "}
-  <strong>Arizona chapter 13 bankruptcy attorney</strong> (or a{" "}
-  <strong>chapter 13 bankruptcy lawyer Arizona</strong>) to review income, debts,
-  and goals—like stopping foreclosure, catching up on missed payments, or
-  creating a realistic plan you can actually complete.
-</p>
-<div
-  style={{
-    margin: "1rem 0 1.5rem",
-    padding: "14px 16px",
-    border: "1px solid #e6e6e6",
-    borderRadius: 12,
-    background: "#fafafa",
-  }}
+<section
+  className={classes.chapter13Glance}
+  aria-labelledby="chapter-13-at-a-glance"
 >
-<h2 className={classes.title}>Chapter 13 Bankruptcy in Arizona: At a Glance</h2>
+  <h2 id="chapter-13-at-a-glance" className={classes.chapter13GlanceTitle}>
+    Chapter 13 Bankruptcy in Arizona: At a Glance
+  </h2>
 
-<ul
-  style={{
-    listStyleType: "none",
-    padding: 0,
-    color: "#333",
-  }}
->
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Best Fit for:</strong> people with regular income who need a
-    court-approved plan to catch up on important bills, protect property, and
-    replace chaos with a clear monthly payment structure.
-  </li>
+  <p className={classes.chapter13GlanceUpdate}>
+    <strong>New debt limit:</strong> Less than <strong>$2,750,000</strong> in
+    qualifying secured and unsecured debt combined for cases filed on or
+    after November 10, 2026.
+  </p>
 
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Typical Length:</strong> most chapter 13 plans run{" "}
-    <strong>three to five years</strong>. The exact length depends on factors
-    like income, household size, and what your plan needs to accomplish.
-  </li>
+  <dl className={classes.chapter13GlanceGrid}>
+    <div className={classes.chapter13GlanceCard}>
+      <dt>Who it’s for</dt>
+      <dd>People with regular income who need more time to catch up on bills.</dd>
+    </div>
 
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Big Wins:</strong> chapter 13 can often pause foreclosure, give you
-    time to catch up on missed mortgage payments, stop most collection activity
-    while the case is pending, and help you keep assets you’re trying to protect.
-  </li>
+    <div className={classes.chapter13GlanceCard}>
+      <dt>How long it takes</dt>
+      <dd><strong>Three to five years</strong> for most repayment plans.</dd>
+    </div>
 
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>What It Requires:</strong> a realistic budget and consistent plan
-    payments—chapter 13 works best when the plan is built around what you can
-    actually afford month to month.
-  </li>
-</ul>
-</div>
+    <div className={classes.chapter13GlanceCard}>
+      <dt>What it can do</dt>
+      <dd>Pause most collection activity and give you time to catch up on missed mortgage payments.</dd>
+    </div>
 
-<h2 className={classes.title}>What Is a Chapter 13 Bankruptcy Payment Plan?</h2>
+    <div className={classes.chapter13GlanceCard}>
+      <dt>What it takes</dt>
+      <dd>A plan payment you can afford and a budget that keeps your ongoing bills covered.</dd>
+    </div>
+  </dl>
+</section>
+
+<h2 className={classes.title}>How Does Chapter 13 Bankruptcy Work?</h2>
 
 <p>
-  A chapter 13 bankruptcy payment plan is a 3 to 5 year plan that filers propose to the bankruptcy court to repay their debts. The plan is designed to be a realistic, structured way to catch up on important bills, protect assets, and create a clear monthly payment structure. The exact details of the plan depend on your income, expenses, debts, and goals—but the core idea is that you make one monthly payment to a chapter 13 trustee, who then distributes the funds to creditors according to the plan’s terms.
+  When you file Chapter 13 bankruptcy, you enter into a three to five year repayment plan that is supervised by the bankruptcy court. In this Chapter 13 plan, or the "plan", you propose how each creditor you have is going to be treated or payed in your case. 
 </p>
-
 <p>
-  The plan focuses on priority and practicality. Certain debts generally have to be
-  paid in full (for example, many domestic support obligations). Secured debts
-  (like a mortgage or car loan) are handled based on the specific facts—often by
-  keeping ongoing payments current while using the plan to catch up on missed
-  payments. Unsecured debts (like credit cards and medical bills) may be paid in
-  part, and if you successfully complete the plan, some remaining eligible balances
-  can be discharged.
+You can use the plan to catch up on missed mortgage or car vehicle payments. You can also use the plan to pay debts that cannot be discharged, like certain secured debts, certain taxes, and domestic support. 
+At the end of your Chapter 13 plan, you can receive a discharge of debts like credit cards and personal loans. 
 </p>
+<h3 className={classes.title}>Example of a Chapter 13 Plan in Action</h3>
+<p><strong>Example:</strong> Assume that Tim has $50,000 in credit card debt and $20,000 in mortgage arrears. Tim also has a foreclosure sale date scheduled so the bank can foreclose on his home.</p>
+<p>
+  Tim files a Chapter 13 bankruptcy case and his Chapter 13 plan 3 days before his scheduled foreclosure sale date. In his Chapter 13 plan, Tim proposes to pay all of his mortgage arrears. His plan only proposes to pay his credit card lenders only $1,000 because that is all his disposable income shows he can afford. 
+  Tim's plan is confirmed by the court, and Tim makes all of his plan payments. 
+</p>
+<p><strong>Outcome:</strong> Tim filed his Chapter 13 case before his foreclosure date, and the automatic stay stopped the sale of his home. After Tim successfully completes his confirmed plan
+  and meets the discharge requirements, the court enters a discharge that eliminates his remaining credit card debt. Tim comes out of Chapter 13 with no mortgage arrears.</p>
+
 <h2 className={classes.title}>How Much Will I Have to Pay in My Chapter 13 Payment Plan?</h2>
 
 <p>
-  Your monthly plan payment is typically based on what you can realistically afford
-  after reasonable living expenses—sometimes described as “disposable income.” We've created a free <Link
+  Your monthly plan payment is based on your budget and what you can realistically afford after reasonable living expenses.</p>
+
+  <p><strong>Estimate your plan payments:</strong> We've created a free <Link
     href="/chapter-13-plan-payment-calculator"
     prefetch={false}
     style={{ color: "#0656d3", textDecoration: "underline" }}
   >
-    chapter 13 plan payment calculator
-  </Link> to help you estimate what your payment might look like based on your goals, income, expenses, and debts. Please feel free to use the calculator below as a starting point for understanding how your financial situation could translate into a chapter 13 plan payment.
+    Chapter 13 plan payment calculator
+  </Link> to help you estimate what your payment could be based on your goals, income, expenses, and debts.</p>
+  <p> Please feel free to use the calculator below as a starting point for understanding how your financial situation could translate into a Chapter 13 plan payment.
 </p>
 <Chapter13PlanPaymentEstimator />
 
 <h2 className={classes.title}>When Chapter 13 Is a Good Fit in Arizona</h2>
 
 <p>
-  Most people don’t file chapter 13 because they want a “fresh start” in the abstract.
-  They file because something very specific is happening—foreclosure notices, a car
-  that’s at risk of repossession, wage garnishment pressure, or debt payments that
-  have become impossible to juggle. Chapter 13 creates a structured plan so you can
-  stabilize the situation and catch up over time.
+  Sometimes people file Chapter 13 because something very specific is happening, like a foreclosure notice, a car that's at risk of repossession, a non-exempt asset, or debt payments that
+  have become impossible to juggle. Chapter 13 can give you a structured plan so you can stabilize the situation and catch up over time.
 </p>
-
+<p><strong>Here are some common reasons people file Chapter 13:</strong></p>
 <ul
   style={{
     listStyleType: "none",
@@ -316,7 +341,7 @@ export default function Chapter13Az() {
   <li style={{ marginBottom: 10 }}>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
     <strong>You’re worried about a co-signer:</strong>{" "}
-    In some consumer-debt situations, chapter 13 can provide protections that reduce
+    In some consumer-debt situations, Chapter 13 can provide protections that reduce
     collection pressure against a co-signer while the case is active.
   </li>
 
@@ -347,106 +372,117 @@ export default function Chapter13Az() {
   </Button>
 
 </div>
-<h2 className={classes.title}>Who Qualifies for Chapter 13 Bankruptcy in Arizona?</h2>
+<h2 className={classes.title}>
+  Who Qualifies for Chapter 13 Bankruptcy in Arizona?
+</h2>
 
 <p>
-  Most people qualify (or don’t qualify) for <strong>chapter 13 bankruptcy Arizona</strong>{" "}
-  based on two big things: <strong>steady income</strong> and <strong>debt limits</strong>.
-  Chapter 13 is meant for individuals who can afford a realistic monthly plan payment,
-  even if things are tight right now.
+  To file Chapter 13, you generally need regular income and debts below the
+  federal debt limit. Your income doesn't have to come from a paycheck, but it
+  needs to be reliable enough to support a repayment plan.
 </p>
 
-<p>
-  <strong>Debt limits:</strong> For cases filed between <strong>April 1, 2025</strong> and{" "}
-  <strong>March 31, 2028</strong>, the chapter 13 eligibility caps are{" "}
-  <strong>$526,700</strong> in unsecured debt and <strong>$1,580,125</strong> in secured
-  debt (these amounts adjust periodically and are published as official updates). 
-</p>
-<p>
-  <strong>Credit counseling:</strong> Before filing, you generally must complete a{" "}
-  <strong>pre-filing credit counseling course</strong> from an approved provider within
-  the required time window (commonly within <strong>180 days</strong> before you file),
-  or the case can be dismissed. Approved agencies are listed by the U.S. Trustee Program,
-  and the Arizona bankruptcy court also publishes warnings and limited-exception guidance. 
-</p>
+
 <div
   className={classes.tableWrap}
   role="region"
-  aria-label="Chapter 13 bankruptcy Arizona eligibility requirements table"
+  aria-label="Chapter 13 bankruptcy eligibility requirements in Arizona"
 >
   <table className={classes.table}>
     <thead>
       <tr>
-        <th className={classes.th}>Requirement</th>
-        <th className={classes.th}>What It Means in Plain English</th>
-        <th className={classes.th}>Bankruptcy Code Authority</th>
+        <th className={classes.th} scope="col">Requirement</th>
+        <th className={classes.th} scope="col">What It Means in Plain English</th>
+        <th className={classes.th} scope="col">Bankruptcy Code Authority</th>
       </tr>
     </thead>
 
     <tbody>
       <tr>
+        <th className={classes.td} scope="row" style={{ textAlign: "left" }}>
+          Regular Income
+        </th>
         <td className={classes.td}>
-          <strong>Individual With Regular Income</strong>
+          Chapter 13 is for individuals. Your income must be stable and
+          regular enough to make plan payments.
         </td>
-        <td className={classes.td}>
-          Your income must be stable and regular enough to make plan payments.
-          It does not have to be “high,” but it needs to be reliable.
-        </td>
-        <td className={classes.td}>11 U.S.C. § 101(30)</td>
+        <td className={classes.td}>11 U.S.C. §§ 101(30), 109(e)</td>
       </tr>
 
       <tr>
+        <th className={classes.td} scope="row" style={{ textAlign: "left" }}>
+          Combined Debt Limit
+        </th>
         <td className={classes.td}>
-          <strong>Debt Limits (chapter 13)</strong>
+          Your <strong>noncontingent, liquidated debts</strong> must total{" "}
+          <strong>less than $2,750,000</strong> when you file. In plain
+          English, these are debts you already owe and whose amounts can be
+          readily determined.
         </td>
         <td className={classes.td}>
-          On the date you file, your <strong>noncontingent, liquidated</strong>{" "}
-          unsecured debts must be under <strong>$526,700</strong> and your{" "}
-          <strong>noncontingent, liquidated</strong> secured debts must be under{" "}
-          <strong>$1,580,125</strong>. These numbers adjust every few years.
-        </td>
-        <td className={classes.td}>
-          11 U.S.C. § 109(e) (amounts adjusted under 11 U.S.C. § 104)
+          <a
+            href="https://www.govinfo.gov/content/pkg/PLAW-119publ142/html/PLAW-119publ142.htm"
+            target="_blank"
+            rel="noreferrer noopener"
+            style={{ color: "#0656d3", textDecoration: "underline" }}
+          >
+            11 U.S.C. § 109(e), as amended
+          </a>
         </td>
       </tr>
 
       <tr>
+        <th className={classes.td} scope="row" style={{ textAlign: "left" }}>
+          Credit Counseling
+        </th>
         <td className={classes.td}>
-          <strong>Credit Counseling Before Filing</strong>
+          You generally must complete credit counseling with an approved
+          provider within the 180 days before you file, unless an exception
+          applies.
         </td>
-        <td className={classes.td}>
-          You generally must complete an approved credit counseling briefing{" "}
-          <strong>within the 180 days before</strong> filing, unless a narrow
-          exception applies.
-        </td>
-        <td className={classes.td}>11 U.S.C. § 109(h)(1)</td>
+        <td className={classes.td}>11 U.S.C. § 109(h)</td>
       </tr>
 
       <tr>
+        <th className={classes.td} scope="row" style={{ textAlign: "left" }}>
+          U.S. Connection
+        </th>
         <td className={classes.td}>
-          <strong>Connection to the United States</strong>
-        </td>
-        <td className={classes.td}>
-          You generally must have a residence, domicile, place of business, or
-          property in the United States to be eligible to file.
+          You must reside or be domiciled in the United States, or have a
+          place of business or property here.
         </td>
         <td className={classes.td}>11 U.S.C. § 109(a)</td>
-      </tr>
-
-      <tr>
-        <td className={classes.td} colSpan={3}>
-          <em>
-            Note: The chapter 13 debt limits above are the adjusted amounts
-            effective April 1, 2025 (published by the Judicial Conference). If
-            you’re close to the limits, it’s worth confirming the current limits
-            for your filing date.
-          </em>
-        </td>
       </tr>
     </tbody>
   </table>
 </div>
 
+<h3 className={classes.title}>
+  New Chapter 13 Debt Limit: $2.75 Million
+</h3>
+
+<p>
+  <strong>December 2, 2026 update:</strong> The Arizona Bankruptcy Court
+  announced a new federal debt limit of $2.75 million for Chapter 13 cases filed on or after November 10, 2026. To qualify under the new dent limit, your secured and unsecured debts must total <strong>less than $2,750,000</strong>{" "}
+  when you file. There are no longer separate limits for secured and unsecured debt. 
+  See the{" "}
+  <a
+    href="https://www.azb.uscourts.gov/news/bankruptcy-threshold-adjustment-act-signed-law-and-adoption-go-26-8-re-interim-bankruptcy-rule"
+    target="_blank"
+    rel="noreferrer noopener"
+    style={{ color: "#0656d3", textDecoration: "underline" }}
+  >
+    Arizona Bankruptcy Court's announcement
+  </a>.
+</p>
+
+<p>
+  <strong>Example:</strong> If you owe $1.7 million on your mortgage and
+  $100,000 in other qualifying debts, your $1.8 million total is below the
+  new limit. The mortgage alone would have exceeded the prior secured-debt
+  cap. You still have to meet the other Chapter 13 requirements and be able
+  to afford the plan.
+</p>
 <h2 className={classes.title}>How Chapter 13 Works in Arizona</h2>
 
 <p>
@@ -529,13 +565,13 @@ export default function Chapter13Az() {
 <div className={classes.moduleWrapper}>
             <PageTopicSelector />
 </div>
-<h2 className={classes.title}>What a Chapter 13 Attorney Does in Arizona</h2>
+<h2 className={classes.title}>What an Arizona Chapter 13 Attorney Does</h2>
 
 <p>
   Chapter 13 is paperwork-heavy and deadline-driven, but the bigger challenge is
   building a plan that the court will confirm <em>and</em> that you can actually
   live with for three to five years. A strong{" "}
-  <strong>Arizona chapter 13 bankruptcy attorney</strong> helps you turn your goals
+  <strong>Arizona bankruptcy attorney</strong> helps you turn your goals
   (keep the house, keep the car, stop garnishment, catch up on taxes, etc.) into a
   realistic plan that follows the rules and reduces surprises.
 </p>
@@ -578,27 +614,24 @@ export default function Chapter13Az() {
   </li>
 </ul>
 <p>
-  If you’re comparing lawyers, ask how often they handle chapter 13 cases, how
-  they communicate during the plan, and what you should expect month-to-month
+  If you're comparing lawyers, ask how often they handle Chapter 13 cases, how
+  they communicate during the plan, and what you should expect month to month
   once the case is confirmed.
 </p>
 
 <h2 className={classes.title}>Arizona Exemptions in Chapter 13</h2>
 
 <p>
-  Bankruptcy exemptions still matter in chapter 13 bankruptcy,
-  but they work differently than they do in <Link
+  Bankruptcy exemptions work differently in Chapter 13 than they do in <Link
     href="/chapter-7-bankruptcy-arizona"
     prefetch={false}
     style={{ color: "#0656d3", textDecoration: "underline" }}
   >
-    chapter 7 
-  </Link>. In chapter 7, exemptions often
-  determine what property you can protect from liquidation. In chapter 13,
+    Chapter 7 
+  </Link>. In Chapter 7, exemptions often
+  determine what property you can protect from liquidation. In Chapter 13,
   you typically keep your property, and exemptions more often affect{" "}
-  how much your unsecured creditors must be paid through the plan
-  (because the court looks at what creditors would likely receive in a hypothetical
-  chapter 7 case).
+  how much your unsecured creditors must be paid through the plan.
 </p>
 
 <p>
@@ -618,10 +651,8 @@ export default function Chapter13Az() {
 <h2 className={classes.title}>How Debts Are Treated in Chapter 13</h2>
 
 <p>
-  In chapter 13, the most important question usually isn’t “what gets erased right
-  away?” It’s <strong>how your debts are handled over the next three to five years</strong>.
-  Your plan typically groups debts into categories, and the rules for each category
-  are different.
+  In Chapter 13, the most important question usually isn't “what gets erased right away?” It’s <strong>how your debts are handled over the next three to five years</strong>.
+  Your plan typically groups debts into categories, and the rules for each category are different.
 </p>
 
 <ul
@@ -650,7 +681,7 @@ export default function Chapter13Az() {
     prefetch={false}
     style={{ color: "#0656d3", textDecoration: "underline" }}
   >
-    Learn how a chapter 13 vehicle cram down works
+    Learn how a Chapter 13 vehicle cram down works
   </Link>
   .
 </li>
@@ -658,7 +689,7 @@ export default function Chapter13Az() {
 <li style={{ marginBottom: 10 }}>
   <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
   <strong>Mortgage arrears:</strong> If you’re behind on your mortgage, the plan
-  typically addresses the past-due amount over time. In Arizona, many chapter 13
+  typically addresses the past-due amount over time. In Arizona, many Chapter 13
   plans are “conduit” plans, meaning the ongoing mortgage payment is made through the trustee during the plan rather
   than paid directly to the lender.
 </li>
@@ -680,16 +711,16 @@ export default function Chapter13Az() {
     prefetch={false}
     style={{ color: "#0656d3", textDecoration: "underline" }}
   >
-    chapter 7 bankruptcy Arizona guide
+    Chapter 7 bankruptcy Arizona guide
   </Link>
-  . In chapter 13, the key is making sure your plan treats each category correctly.
+  . In Chapter 13, the key is making sure your plan treats each category correctly.
 </p>
 
 
 <h2 className={classes.title}>Life During a Chapter 13 Repayment Plan</h2>
 
 <p>
-  Once your chapter 13 plan is confirmed, the main job is simple (even if it isn’t
+  Once your Chapter 13 plan is confirmed, the main job is simple (even if it isn’t
   always easy): <strong>make the plan payments and stay consistent</strong>. A
   three- to five-year plan is a long runway. Life happens—job changes, unexpected
   medical expenses, car repairs, or family emergencies. The goal isn’t perfection.
@@ -713,7 +744,7 @@ export default function Chapter13Az() {
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
     <strong>Call your attorney early if something changes:</strong> if your income
     drops or a major expense hits, don’t wait until you’re already behind. In many
-    cases there are options, but timing matters.
+    cases, there are options, but timing matters.
   </li>
 
   <li style={{ marginBottom: 10 }}>
@@ -725,7 +756,7 @@ export default function Chapter13Az() {
 
   <li style={{ marginBottom: 10 }}>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Use the plan years to build better money habits:</strong> chapter 13 can
+    <strong>Use the plan years to build better money habits:</strong> Chapter 13 can
     be a rare window where you have a clear structure and fewer surprise creditor
     demands. That’s the perfect time to tighten budgeting, track spending, and build
     small reserves for emergencies.
@@ -740,7 +771,7 @@ export default function Chapter13Az() {
 </ul>
 
 <p>
-  Most successful chapter 13 cases aren’t “perfect.” They’re the ones where the
+  Most successful Chapter 13 cases aren't “perfect.” They’re the ones where the
   filer stays engaged, asks questions early, and treats the plan as a real opportunity
   to stabilize and rebuild.
 </p>
@@ -749,19 +780,18 @@ export default function Chapter13Az() {
 <h2 className={classes.title}>Completing Chapter 13 and Moving Forward</h2>
 
 <p>
-  For most people, the finish line in chapter 13 is completing the plan requirements and
-  receiving a discharge of eligible remaining debts. That’s often when the pressure finally
-  lifts—because the plan did what it was designed to do: create a structured path back to
-  stability.
+  Some Chapter 13 cases involve what are known as{" "}
+  <strong>100% plans</strong>, meaning creditors are paid in full
+  through the plan. In these cases, there may be little or no
+  remaining debt to discharge.
 </p>
-
 <p>
-  Two important real-world notes: (1) some chapter 13 cases are essentially <strong>100% plans</strong>,
-  meaning creditors are paid in full through the plan—so the discharge may be less of the “big moment”
-  people expect, because there’s little (or nothing) left to discharge. (2) In rarer situations,
-  a debtor may <strong>not be eligible for a chapter 13 discharge</strong> due to the timing of a prior
-  bankruptcy discharge (or other specific legal requirements), even if the plan is completed—so it’s
-  worth confirming discharge eligibility early in the case.
+  In some situations, a debtor may{" "}
+  <strong>not be eligible for a Chapter 13 discharge</strong>{" "}
+  because of the timing of a prior bankruptcy case or other legal
+  requirements, even if the plan is successfully completed.
+  That's why it's important to confirm discharge eligibility
+  early in the case.
 </p>
 
 <p>
@@ -798,82 +828,28 @@ export default function Chapter13Az() {
   </li>
 </ul>
 
-<h2 className={classes.title}>Choosing the Right Chapter 13 Bankruptcy Lawyer in Arizona</h2>
 
-<p>
-  A strong <strong>chapter 13 bankruptcy lawyer Arizona</strong> should do two things well:
-  (1) explain your options in plain English, and (2) build a plan you can realistically
-  complete. The “right” fit is usually the attorney who is clear, responsive, and honest
-  about what chapter 13 can (and can’t) accomplish in your situation.
-</p>
-
-<ul
-  style={{
-    listStyleType: "none",
-    padding: 0,
-    color: "#333",
-  }}
->
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Experience with chapter 13:</strong> ask how many chapter 13 cases they
-    handle each year and what their process looks like from filing through confirmation.
-  </li>
-
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Plan budgeting approach:</strong> ask how they set a plan payment and what
-    they consider “realistic” for a three- to five-year commitment.
-  </li>
-
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Communication during the plan:</strong> ask who you contact if your income
-    changes, you miss a payment, or you need guidance mid-plan—and how quickly they respond.
-  </li>
-
-  <li style={{ marginBottom: 10 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Transparent fees:</strong> make sure attorney fees, filing fees, and any
-    required courses are explained upfront in plain English—no surprises.
-  </li>
-
-  <li style={{ marginBottom: 0 }}>
-    <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    <strong>Comfort level matters:</strong> you should feel comfortable asking “basic”
-    questions. If you feel rushed or talked down to in the consultation, keep looking.
-  </li>
-</ul>
-
-<p>
-  If you’re specifically looking for an <strong>Arizona chapter 13 bankruptcy attorney</strong>,
-  it’s reasonable to consult more than one lawyer before choosing—chapter 13 is a long process,
-  and the relationship should feel stable from the start.
-</p>
-<div className={classes.moduleWrapper}>
-            <PageTopicSelector />
-</div>
 <h2 className={classes.title}>Frequently Asked Questions About Chapter 13 Bankruptcy in Arizona</h2>
 
-<h3 className={classes.title}>How long does a chapter 13 plan last?</h3>
+<h3 className={classes.title}>How long does a Chapter 13 plan last?</h3>
 
 <p>
   Plans are typically three to five years, and the required length often depends
   on income compared to the applicable median.
 </p>
 
-<h3 className={classes.title}>Can chapter 13 stop foreclosure in Arizona?</h3>
+<h3 className={classes.title}>Can Chapter 13 stop foreclosure in Arizona?</h3>
 
 <p>
-  chapter 13 can stop foreclosure proceedings and may allow you to cure delinquent
+  Chapter 13 can stop foreclosure proceedings and may allow you to cure delinquent
   mortgage payments over time, as long as you keep up with the payments that come
   due during the plan.
 </p>
 
-<h3 className={classes.title}>Does a garnishment stop during a chapter 13 Arizona?</h3>
+<h3 className={classes.title}>Does a garnishment stop during a Chapter 13 in Arizona?</h3>
 
 <p>
-  In many cases, yes. Once a chapter 13 case is filed, the <strong>automatic stay</strong>{" "}
+  In many cases, yes. Once a Chapter 13 case is filed, the <strong>automatic stay</strong>{" "}
   generally stops most collection activity, including wage garnishments and bank
   garnishments. That said, there are exceptions and timing matters—if a garnishment
   is already in process, you’ll want to notify your attorney immediately so they can
@@ -885,7 +861,7 @@ export default function Chapter13Az() {
 <h3 className={classes.title}>Do I need a minimum amount of debt to file?</h3>
 
 <p>
-  There’s no minimum debt requirement, but chapter 13 is usually most helpful
+  There’s no minimum debt requirement, but Chapter 13 is usually most helpful
   when you need a court-backed structure to catch up on arrears, manage multiple
   debts, or protect assets while you repay over time.
 </p>
@@ -893,27 +869,19 @@ export default function Chapter13Az() {
 <h3 className={classes.title}>Where can I read the official basics?</h3>
 
 <p>
-  You can read the federal courts’ overview here:{" "}
+  You can read the federal court's overview here:{" "}
   <Link
     href="https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics/chapter-13-bankruptcy-basics"
     target="_blank"
     rel="noopener noreferrer nofollow"
     style={{ color: "#0656d3", textDecoration: "underline" }}
   >
-    chapter 13 Bankruptcy Basics (U.S. Courts)
+    Chapter 13 Bankruptcy Basics (U.S. Courts)
   </Link>
   .
 </p>
 
-<h2 className={classes.title}>Is Chapter 13 Bankruptcy Right for You?</h2>
 
-<p>
-  Chapter 13 can be a strong option when you have steady income, you’re trying to
-  protect important property, and you need a realistic plan to catch up and move
-  forward. The most helpful next step is usually a consultation where someone
-  reviews your income, your mortgage or vehicle situation, the types of debts you
-  have, and whether a three-year or five-year plan is more realistic for your budget.
-</p>
 <div
   style={{
     margin: "1.25rem 0 0",
@@ -928,7 +896,7 @@ export default function Chapter13Az() {
     Ready to get clarity? Share a few details about your income, your biggest
     financial stress point (mortgage, car, garnishment, or credit cards), and
     what you’re trying to protect. We’ll review it and help you map out a
-    realistic plan—whether that’s chapter 13 or a different option.
+    realistic plan—whether that’s Chapter 13 or a different option.
   </p>
 
   <Button color="primary" size="lg" href="/consultation-request">
