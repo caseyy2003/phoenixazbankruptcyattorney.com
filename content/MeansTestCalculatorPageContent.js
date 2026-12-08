@@ -239,7 +239,7 @@ Using the Chapter 7 Means Test Calculator is easy. The video and instructions be
 <ol className={classes.meansTestSteps}>
   <li>
     <strong>Enter your filing details.</strong>
-    Start by choosing the state your plan to file in, and whether you plan to file alone, or jointly with a spouse. Continue by answering the questions about housing, consumer debt and military service. Next, select the month you plan to file, and then click <b>Continue</b>.
+    Choose your filing state, say whether you’re filing alone or jointly, and enter your household size. Answer the housing and consumer debt questions, enter your expected filing date, and click <b>Continue</b>.
   </li>
   <li>
     <strong>Enter your average monthly income.</strong>

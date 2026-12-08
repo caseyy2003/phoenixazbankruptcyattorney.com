@@ -1,4 +1,5 @@
 import React from 'react';
+import NumericInput from './NumericInput';
 
 function FieldError({ message }) {
   if (!message) return null;
@@ -62,28 +63,28 @@ export default function StepIncome({
       </div>
 
       <label htmlFor="debtor-average-income" style={{ fontWeight: 700, color: '#1b3a55' }}>Debtor average gross monthly income</label>
-      <input
+      <NumericInput
         id="debtor-average-income"
         type="text"
         inputMode="decimal"
         placeholder="e.g., 5,500"
         value={values.debtorAverageIncome}
         style={inputStyle}
-        onChange={(event) => onChange('debtorAverageIncome', event.target.value)}
+        onChange={(value) => onChange('debtorAverageIncome', value)}
       />
       <FieldError message={errors.debtorAverageIncome} />
 
       <label htmlFor="spouse-average-income" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>
         Spouse/co-debtor average gross monthly income
       </label>
-      <input
+      <NumericInput
         id="spouse-average-income"
         type="text"
         inputMode="decimal"
         placeholder="Enter 0 if none"
         value={values.spouseAverageIncome}
         style={inputStyle}
-        onChange={(event) => onChange('spouseAverageIncome', event.target.value)}
+        onChange={(value) => onChange('spouseAverageIncome', value)}
       />
       <FieldError message={errors.spouseAverageIncome} />
 
@@ -92,14 +93,14 @@ export default function StepIncome({
         <label htmlFor="household-contribution" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 10 }}>
           Regular household contribution (optional)
         </label>
-        <input
+        <NumericInput
           id="household-contribution"
           type="text"
           inputMode="decimal"
           placeholder="e.g., 400"
           value={values.householdContribution}
           style={inputStyle}
-          onChange={(event) => onChange('householdContribution', event.target.value)}
+          onChange={(value) => onChange('householdContribution', value)}
         />
         <FieldError message={errors.householdContribution} />
       </details>

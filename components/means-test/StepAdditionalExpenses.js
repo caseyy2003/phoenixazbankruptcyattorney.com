@@ -1,4 +1,5 @@
 import React from 'react';
+import NumericInput from './NumericInput';
 
 const ADDITIONAL_FIELDS = [
   ['healthInsurance', 'Health insurance', 'Monthly health insurance premiums (Form 122A line 25 area).'],
@@ -36,13 +37,13 @@ export default function StepAdditionalExpenses({ values, errors, onChange }) {
         <div key={field} style={{ marginTop: 10 }}>
           <label htmlFor={field} style={{ fontWeight: 700, color: '#1b3a55' }}>{label}</label>
           <p style={{ margin: '4px 0 0 0', color: '#4b6277', fontSize: 13 }}>{help}</p>
-          <input
+          <NumericInput
             id={field}
             type="text"
             inputMode="decimal"
             value={values[field]}
             style={inputStyle}
-            onChange={(event) => onChange(field, event.target.value)}
+            onChange={(value) => onChange(field, value)}
           />
           <FieldError message={errors[field]} />
         </div>

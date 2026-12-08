@@ -1,0 +1,603 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<!-- InstanceBeginEditable name="doctitle" -->
+<title>U.S. Trustee Program/Dept. of Justice</title>
+<!-- InstanceEndEditable -->
+<meta name="author" content="USTP Executive Office" />
+<meta name="Keywords" content="USTWEB, U.S. Trustee Program Internet" />
+<meta name="dc.title" content="United States Trustee Program Home Page" />
+<meta name="dc.description" content="United States Trustee Program is a component of the U.S. Department of Justice.  This site contains information about the United States Trustee Program and the federal bankruptcy system." />
+<meta name="dc.creator" content="Executive Office for the U.S. Trustees (EOUST)" />
+<meta name="dc.language" scheme="ISO639" content="en-us" />
+<meta name="dc.date.created" content="2005-12-01" />
+<link rel="stylesheet" href="../../MeansTesting.css" type="text/css" media="all" />
+
+
+
+
+
+<!-- InstanceBeginEditable name="head" -->
+<meta name="Description" content="bankruptcy, trustees, U.S. Trustee, United States Trustee, insolvency, liquidation" />
+<meta name="Description" content="creditor, debtor, debtor in possession, chapter 7, chapter 11, chapter 12, chapter 13" />
+<meta name="Description" content="financial privacy, consumer protection, commercial law, wage earner, family farmer" />
+<style type="text/css">
+/*This Style sets the color for the leftnav.ssi, so users know which page they're on*/
+.leftnav #i14 {
+	color:#000000;
+}
+/*.tier14 {
+	display: block;
+}
+#i14a {
+	color: #000000;
+}*/
+.printer {
+	display: none;
+}
+</style>
+<!-- InstanceEndEditable -->
+</head>
+<body class="mainbody" onload="MM_preloadImages('../../../../images/mail_on.jpg')">
+<div class="skip"> <a href="#maincontent">Skip to main content</a> | <a href="#sitemap">Skip to footer site map</a> </div>
+<div class="bdywrpr">
+  <!-- start header -->
+  <!-- end header -->
+  <div class="gridwrpr"><span style="position:absolute;"> <a name="maincontent" id="maincontent" ></a> </span>
+    <div class="breadcrumbmenu">
+      <!-- start breadcrumb -->
+      <div class="breadcrumbmenucontent"><span class="raquo"><a href="https://www.justice.gov/">Home</a>&nbsp;&raquo;&nbsp;<a href="https://www.justice.gov/02organizations/about.html">About DOJ</a>&nbsp;&raquo;&nbsp;<a href="https://www.justice.gov/agencies/">Agencies</a>&nbsp;&raquo;&nbsp;<a href="https://www.justice.gov/ust/index.htm">U.S. Trustee Program</a>&nbsp;&raquo;&nbsp;</span><!-- InstanceBeginEditable name="breadcrumb" --><span class="raquo"><a href="https://www.justice.gov/ust/eo/bapcpa/meanstesting.htm">Means Testing</a>&nbsp;&raquo;&nbsp;<a href="../meanstesting.htm">Means Testing (Cases Filed On or After December 1, 2026) </a>&nbsp;&raquo;&nbsp;</span>Census Bureau Median Family Income By Family Size<!-- InstanceEndEditable -->
+      
+      </div>
+      <div class="printer">
+   <table border="0" align="right">
+   <tr>
+   <td><a href="javascript:PrintPreview();"><img src="https://www.justice.gov/images/printer.gif" alt="Printer Friendly Icon" /></a></td>
+   <td valign="middle"><a href="javascript:PrintPreview();" title="Printer Friendly">Printer Friendly</a></td>
+   </tr>
+   </table>
+  </div>
+      <!-- end breadcrumb -->
+    </div>
+    <div class="clear"> &nbsp;</div>
+    <!-- start OSG page -->
+    <div class="ag-top">
+      
+       <div><!-- InstanceBeginEditable name="banner-img" -->
+       <!-- InstanceEndEditable -->
+         <div class="maintitle-header"><!-- InstanceBeginEditable name="page_header" -->Census Bureau Median Family Income By Family Size<!-- InstanceEndEditable -->
+	  
+	  <span class="govdel"><!-- InstanceBeginEditable name="emailupdates" --><a href="https://www.justice.gov/govdelivery/subscribe.html?topic_id=USDOJ_244" target="_blank" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('silverboxemailupdates','','../../../../images/mail_on.jpg',1);"><img src="../../../../images/mail_off.jpg" alt="E-mail Updates" name="silverboxemailupdates" width="18" height="12" border="0" id="silverboxemailupdates" /> E-Mail Updates</a><!-- InstanceEndEditable --></span>
+      
+      </div></div>
+      <!-- start AG bottom left -->
+
+<div class="maintext">
+
+     
+<!-- This is where the Mainbody template will start -->
+
+<!-- InstanceBeginEditable name="mainbody" -->
+            <h3 align="center">(Cases Filed On or After December 1, 2026) </h3>
+            <blockquote>
+              <blockquote>
+                <p align="left">The following table provides median family income data reproduced in a format designed for ease of use in completing Bankruptcy Forms 122A-1 and 122C-1.<br />                                  
+              </p></blockquote>
+            </blockquote>
+        <p>&nbsp;</p>
+            <table width="650" border="0" align="center" cellpadding="2" cellspacing="0" style="">
+              <thead>
+                <tr bgcolor="#FFFFFF">
+                  <td class="mitable">&nbsp;<font color="#FFFFFF">.</font></td>
+                  <td class="hdrrhtCopy2" ><center>
+                      <b>&nbsp; </b>
+                    </center></td>
+                  <td colspan="3" class="hdrrhtCopy28" ><center>
+                      <b> FAMILY SIZE</b>
+                    </center></td>
+                </tr>
+                <tr bgcolor="#FFFFFF">
+                  <td class="hdrrhtCopy"><b> STATE</b></td>
+                  <td valign="top" class="hdrrhtCopy"><center>
+                      <b> 1 EARNER</b>
+                    </center></td>
+                  <td class="mitable"><center>
+                      <b> <span class="fit">2 PEOPLE</span></b>
+                    </center></td>
+                  <td class="mitable"><center>
+                      <b> <span class="fit">3 PEOPLE</span></b>
+                    </center></td>
+                  <td class="hdrrhtmi"><center>
+                      <b> 4 PEOPLE <span class="astx">*</span></b>
+                    </center></td>
+                </tr>
+                <tr>
+                  <td class="mitable">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="hdrrhtmi">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Alabama</td>
+                  <td width="112" class="mitablenum">$64,039</td>
+                  <td width="78" class="mitablenum">$78,144</td>
+                  <td width="96" class="mitablenum">$93,610</td>
+                  <td width="86" class="hdrrhtmi">$109,489</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Alaska</td>
+                  <td class="mitablenum">$80,856</td>
+                  <td class="mitablenum">$112,922</td>
+                  <td class="mitablenum">$117,696</td>
+                  <td class="hdrrhtmi">$126,552</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Arizona</td>
+                  <td class="mitablenum">$75,555</td>
+                  <td class="mitablenum">$90,617</td>
+                  <td class="mitablenum">$101,269</td>
+                  <td class="hdrrhtmi">$122,032</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Arkansas</td>
+                  <td class="mitablenum">$59,253</td>
+                  <td class="mitablenum">$75,219</td>
+                  <td class="mitablenum">$78,649</td>
+                  <td class="hdrrhtmi">$96,840</td>
+                </tr>
+                <tr>
+                  <td class="mitable">California</td>
+                  <td class="mitablenum">$81,663</td>
+                  <td class="mitablenum">$102,298</td>
+                  <td class="mitablenum">$120,213</td>
+                  <td class="hdrrhtmi">$140,885</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Colorado</td>
+                  <td class="mitablenum">$85,946</td>
+                  <td class="mitablenum">$109,235</td>
+                  <td class="mitablenum">$131,286</td>
+                  <td class="hdrrhtmi">$156,866</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Connecticut</td>
+                  <td class="mitablenum">$89,029</td>
+                  <td class="mitablenum">$109,649</td>
+                  <td class="mitablenum">$136,767</td>
+                  <td class="hdrrhtmi">$166,986</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Delaware</td>
+                  <td class="mitablenum">$80,816</td>
+                  <td class="mitablenum">$101,327</td>
+                  <td class="mitablenum">$118,738</td>
+                  <td class="hdrrhtmi">$127,600</td>
+                </tr>
+                <tr>
+                  <td class="mitable">District of    Columbia</td>
+                  <td class="mitablenum">$93,268</td>
+                  <td class="mitablenum">$168,520</td>
+                  <td class="mitablenum">$168,520</td>
+                  <td class="hdrrhtmi">$216,163</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Florida</td>
+                  <td class="mitablenum">$72,098</td>
+                  <td class="mitablenum">$87,396</td>
+                  <td class="mitablenum">$100,486</td>
+                  <td class="hdrrhtmi">$119,299</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Georgia</td>
+                  <td class="mitablenum">$69,333</td>
+                  <td class="mitablenum">$87,362</td>
+                  <td class="mitablenum">$102,553</td>
+                  <td class="hdrrhtmi">$118,820</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Hawaii</td>
+                  <td class="mitablenum">$89,642</td>
+                  <td class="mitablenum">$101,194</td>
+                  <td class="mitablenum">$125,986</td>
+                  <td class="hdrrhtmi">$150,350</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Idaho</td>
+                  <td class="mitablenum">$76,002</td>
+                  <td class="mitablenum">$85,458</td>
+                  <td class="mitablenum">$106,026</td>
+                  <td class="hdrrhtmi">$118,396</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Illinois</td>
+                  <td class="mitablenum">$74,884</td>
+                  <td class="mitablenum">$93,061</td>
+                  <td class="mitablenum">$114,686</td>
+                  <td class="hdrrhtmi">$140,668</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Indiana</td>
+                  <td class="mitablenum">$65,658</td>
+                  <td class="mitablenum">$80,857</td>
+                  <td class="mitablenum">$100,438</td>
+                  <td class="hdrrhtmi">$117,908</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Iowa</td>
+                  <td class="mitablenum">$68,803</td>
+                  <td class="mitablenum">$88,165</td>
+                  <td class="mitablenum">$103,981</td>
+                  <td class="hdrrhtmi">$122,967</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Kansas</td>
+                  <td class="mitablenum">$69,680</td>
+                  <td class="mitablenum">$85,469</td>
+                  <td class="mitablenum">$103,890</td>
+                  <td class="hdrrhtmi">$120,456</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Kentucky</td>
+                  <td class="mitablenum">$62,930</td>
+                  <td class="mitablenum">$74,028</td>
+                  <td class="mitablenum">$89,873</td>
+                  <td class="hdrrhtmi">$110,042</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Louisiana</td>
+                  <td class="mitablenum">$56,932</td>
+                  <td class="mitablenum">$74,701</td>
+                  <td class="mitablenum">$82,348</td>
+                  <td class="hdrrhtmi">$111,537</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Maine</td>
+                  <td class="mitablenum">$74,527</td>
+                  <td class="mitablenum">$94,366</td>
+                  <td class="mitablenum">$114,085</td>
+                  <td class="hdrrhtmi">$137,199</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Maryland</td>
+                  <td class="mitablenum">$89,482</td>
+                  <td class="mitablenum">$117,801</td>
+                  <td class="mitablenum">$144,127</td>
+                  <td class="hdrrhtmi">$171,364</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Massachusetts</td>
+                  <td class="mitablenum">$89,179</td>
+                  <td class="mitablenum">$111,191</td>
+                  <td class="mitablenum">$141,709</td>
+                  <td class="hdrrhtmi">$185,278</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Michigan</td>
+                  <td class="mitablenum">$69,577</td>
+                  <td class="mitablenum">$84,104</td>
+                  <td class="mitablenum">$102,892</td>
+                  <td class="hdrrhtmi">$125,906</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Minnesota</td>
+                  <td class="mitablenum">$77,140</td>
+                  <td class="mitablenum">$100,901</td>
+                  <td class="mitablenum">$130,664</td>
+                  <td class="hdrrhtmi">$152,087</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Mississippi</td>
+                  <td class="mitablenum">$52,930</td>
+                  <td class="mitablenum">$66,213</td>
+                  <td class="mitablenum">$79,203</td>
+                  <td class="hdrrhtmi">$100,104</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Missouri</td>
+                  <td class="mitablenum">$65,951</td>
+                  <td class="mitablenum">$83,660</td>
+                  <td class="mitablenum">$100,252</td>
+                  <td class="hdrrhtmi">$122,869</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Montana</td>
+                  <td class="mitablenum">$77,496</td>
+                  <td class="mitablenum">$90,924</td>
+                  <td class="mitablenum">$112,046</td>
+                  <td class="hdrrhtmi">$123,999</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Nebraska</td>
+                  <td class="mitablenum">$66,600</td>
+                  <td class="mitablenum">$90,849</td>
+                  <td class="mitablenum">$107,655</td>
+                  <td class="hdrrhtmi">$130,425</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Nevada</td>
+                  <td class="mitablenum">$71,086</td>
+                  <td class="mitablenum">$90,971</td>
+                  <td class="mitablenum">$101,284</td>
+                  <td class="hdrrhtmi">$116,683</td>
+                </tr>
+                <tr>
+                  <td class="mitable">New Hampshire</td>
+                  <td class="mitablenum">$91,476</td>
+                  <td class="mitablenum">$111,433</td>
+                  <td class="mitablenum">$150,589</td>
+                  <td class="hdrrhtmi">$175,662</td>
+                </tr>
+                <tr>
+                  <td class="mitable">New Jersey</td>
+                  <td class="mitablenum">$91,044</td>
+                  <td class="mitablenum">$109,957</td>
+                  <td class="mitablenum">$135,835</td>
+                  <td class="hdrrhtmi">$170,493</td>
+                </tr>
+                <tr>
+                  <td class="mitable">New Mexico</td>
+                  <td class="mitablenum">$66,533</td>
+                  <td class="mitablenum">$81,969</td>
+                  <td class="mitablenum">$89,104</td>
+                  <td class="hdrrhtmi">$96,588</td>
+                </tr>
+                <tr>
+                  <td class="mitable">New York</td>
+                  <td class="mitablenum">$73,354</td>
+                  <td class="mitablenum">$93,084</td>
+                  <td class="mitablenum">$115,229</td>
+                  <td class="hdrrhtmi">$143,194</td>
+                </tr>
+                <tr>
+                  <td class="mitable">North Carolina</td>
+                  <td class="mitablenum">$70,126</td>
+                  <td class="mitablenum">$86,974</td>
+                  <td class="mitablenum">$99,925</td>
+                  <td class="hdrrhtmi">$121,355</td>
+                </tr>
+                <tr>
+                  <td class="mitable">North Dakota</td>
+                  <td class="mitablenum">$75,968</td>
+                  <td class="mitablenum">$96,819</td>
+                  <td class="mitablenum">$110,277</td>
+                  <td class="hdrrhtmi">$134,842</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Ohio</td>
+                  <td class="mitablenum">$67,830</td>
+                  <td class="mitablenum">$83,560</td>
+                  <td class="mitablenum">$101,158</td>
+                  <td class="hdrrhtmi">$125,047</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Oklahoma</td>
+                  <td class="mitablenum">$62,536</td>
+                  <td class="mitablenum">$78,377</td>
+                  <td class="mitablenum">$89,289</td>
+                  <td class="hdrrhtmi">$103,348</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Oregon</td>
+                  <td class="mitablenum">$77,737</td>
+                  <td class="mitablenum">$95,333</td>
+                  <td class="mitablenum">$113,666</td>
+                  <td class="hdrrhtmi">$138,109</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Pennsylvania</td>
+                  <td class="mitablenum">$72,792</td>
+                  <td class="mitablenum">$88,912</td>
+                  <td class="mitablenum">$113,089</td>
+                  <td class="hdrrhtmi">$136,650</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Rhode Island</td>
+                  <td class="mitablenum">$79,829</td>
+                  <td class="mitablenum">$98,054</td>
+                  <td class="mitablenum">$121,712</td>
+                  <td class="hdrrhtmi">$146,474</td>
+                </tr>
+                <tr>
+                  <td class="mitable">South Carolina</td>
+                  <td class="mitablenum">$65,934</td>
+                  <td class="mitablenum">$82,117</td>
+                  <td class="mitablenum">$92,672</td>
+                  <td class="hdrrhtmi">$114,866</td>
+                </tr>
+                <tr>
+                  <td class="mitable">South Dakota</td>
+                  <td class="mitablenum">$67,086</td>
+                  <td class="mitablenum">$92,160</td>
+                  <td class="mitablenum">$109,701</td>
+                  <td class="hdrrhtmi">$110,043</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Tennessee</td>
+                  <td class="mitablenum">$68,794</td>
+                  <td class="mitablenum">$83,038</td>
+                  <td class="mitablenum">$98,638</td>
+                  <td class="hdrrhtmi">$114,976</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Texas</td>
+                  <td class="mitablenum">$69,874</td>
+                  <td class="mitablenum">$87,570</td>
+                  <td class="mitablenum">$102,464</td>
+                  <td class="hdrrhtmi">$120,989</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Utah</td>
+                  <td class="mitablenum">$85,650</td>
+                  <td class="mitablenum">$95,373</td>
+                  <td class="mitablenum">$117,428</td>
+                  <td class="hdrrhtmi">$126,150</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Vermont</td>
+                  <td class="mitablenum">$74,424</td>
+                  <td class="mitablenum">$96,256</td>
+                  <td class="mitablenum">$134,928</td>
+                  <td class="hdrrhtmi">$134,928</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Virginia</td>
+                  <td class="mitablenum">$83,324</td>
+                  <td class="mitablenum">$104,044</td>
+                  <td class="mitablenum">$133,175</td>
+                  <td class="hdrrhtmi">$157,097</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Washington</td>
+                  <td class="mitablenum">$89,713</td>
+                  <td class="mitablenum">$108,595</td>
+                  <td class="mitablenum">$131,135</td>
+                  <td class="hdrrhtmi">$152,962</td>
+                </tr>
+                <tr>
+                  <td class="mitable">West Virginia</td>
+                  <td class="mitablenum">$63,329</td>
+                  <td class="mitablenum">$67,171</td>
+                  <td class="mitablenum">$84,717</td>
+                  <td class="hdrrhtmi">$100,394</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Wisconsin</td>
+                  <td class="mitablenum">$72,447</td>
+                  <td class="mitablenum">$89,694</td>
+                  <td class="mitablenum">$111,437</td>
+                  <td class="hdrrhtmi">$132,488</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Wyoming</td>
+                  <td class="mitablenum">$83,518</td>
+                  <td class="mitablenum">$91,517</td>
+                  <td class="mitablenum">$98,652</td>
+                  <td class="hdrrhtmi">$116,033</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr>
+                  <td class="xl41" colspan="5"><br />
+                  <font color="#CC0000" size="3"><b>
+                    <i>* </i></b></font><font size="2"><i>Add $11,100 for each individual in excess of 4.</i></font></td>
+                </tr>
+              </tbody>
+            </table>
+        <p>&nbsp;</p>
+            <table width="650" border="0" align="center" cellpadding="2" cellspacing="0">
+              <thead>
+                <tr>
+                  <td width="217" rowspan="2" valign="bottom" class="mitable"><center>
+                      <b> COMMONWEALTH OR<br />
+                      U.S. TERRITORY</b>
+                    </center></td>
+                  <td class="hdrrhtCopy2" ><center>
+                      <b>&nbsp; </b>
+                    </center></td>
+                  <td colspan="3" class="hdrrhtCopy28" ><center>
+                      <b> FAMILY SIZE</b>
+                    </center></td>
+                </tr>
+                <tr>
+                  <td class="hdrrhtCopy"><center>
+                      <b> 1 EARNER</b>
+                    </center></td>
+                  <td class="mitable"><center>
+                      <b> <span class="fit">2 PEOPLE</span></b>
+                    </center></td>
+                  <td class="mitable"><center>
+                      <b> <span class="fit">3 PEOPLE</span></b>
+                    </center></td>
+                  <td class="hdrrhtmi"><center>
+                      <b> 4 PEOPLE <span class="astx">*</span></b>
+                    </center></td>
+                </tr>
+                <tr>
+                  <td class="mitable">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="mitablenum">&nbsp;</td>
+                  <td class="hdrrhtmi">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Guam</td>
+                  <td width="112" class="mitablenum">$53,859</td>
+                  <td width="78" class="mitablenum">$64,399</td>
+                  <td width="96" class="mitablenum">$73,385</td>
+                  <td width="86" class="hdrrhtmi">$88,805</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Northern
+                    Mariana Islands</td>
+                  <td class="mitablenum">$36,168</td>
+                  <td class="mitablenum">$36,168</td>
+                  <td class="mitablenum">$42,080</td>
+                  <td class="hdrrhtmi">$61,891</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Puerto Rico</td>
+                  <td class="mitablenum">$32,447</td>
+                  <td class="mitablenum">$32,447</td>
+                  <td class="mitablenum">$41,428</td>
+                  <td class="hdrrhtmi">$51,959</td>
+                </tr>
+                <tr>
+                  <td class="mitable">Virgin
+                    Islands</td>
+                  <td class="mitablenum">$42,734</td>
+                  <td class="mitablenum">$51,360</td>
+                  <td class="mitablenum">$54,760</td>
+                  <td class="hdrrhtmi">$59,995</td>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr>
+                  <td colspan="5" class="xl41"><br />
+                  <font color="#CC0000" size="3"><b>
+                    <i>* </i></b></font><font size="2"><i>Add $11,100 for each individual in excess of 4.</i></font> </td>
+                </tr>
+              </tbody>
+            </table>
+            <!-- __________________________-->
+            <!--END OF OUTPUT FROM EXCEL PUBLISH AS WEB PAGE WIZARD-->
+            <!--___________________________-->
+        <!-- InstanceEndEditable -->
+
+
+
+
+</div>
+
+
+<!-- end maintext -->
+
+      <!-- end OSG bottom left -->
+      <!-- start OSG bottom right -->
+  
+      <!-- end OSG bottom right -->
+       <p>&nbsp;</p>
+                <div class="tnytxt">
+                             <!-- #BeginDate format:fcAm1a -->Monday, November 9, 2026 12:36 PM<!-- #EndDate -->
+                           </div>
+    </div>
+    <!-- end OSG page -->
+  </div>
+</div>
+<!-- start footer -->
+<div class="clear">&nbsp;</div>
+<a name="sitemap" id="sitemap" />
+
+<!-- end footer -->
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66703989a7675fd',t:'MTc5NjY4MzAzNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66703989a7675fd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="text/javascript"  src="/7It6xl/-aqS/KA/ZI0b/rJZhLngN/OY5itwGVLtzzzL1E/fQEkCFEB/WFQ9XU/ZzLz4"></script></body>
+<!-- InstanceEnd --></html>

@@ -1,15 +1,16 @@
 import React from 'react';
 import { STATES } from '../../lib/means-test/stateMedianIncomeData';
+import { getDateCoverageMessage, getPlanningEstimateMessage, SUPPORTED_FROM } from '../../lib/means-test/tablePeriods';
 
 function FieldError({ message }) {
   if (!message) return null;
   return <p style={{ color: '#b13737', margin: '4px 0 0 0', fontSize: 13 }}>{message}</p>;
 }
 
-const DEPENDENT_COUNTS = Array.from({ length: 15 }, (_, index) => index);
+const PEOPLE_COUNTS = Array.from({ length: 16 }, (_, index) => index + 1);
 const helperStyle = { margin: '4px 0 0 0', color: '#4b6277', fontSize: 13 };
 
-export default function StepScreening({ values, errors, onChange }) {
+export default function StepScreening({ values, errors, onChange, standards, tableStatus, onRetry }) {
   const inputStyle = {
     width: '100%',
     padding: '11px 10px',
@@ -22,6 +23,10 @@ export default function StepScreening({ values, errors, onChange }) {
 
   return (
     <section>
+      <style jsx>{`
+        .means-test-table-link,
+        .means-test-table-link:visited { color: #0656d3; }
+      `}</style>
       <h3 style={{ marginTop: 0, color: '#163a59' }}>Step 1: Initial Screening</h3>
 
       <label htmlFor="means-state" style={{ fontWeight: 700, color: '#1b3a55' }}>Filing state</label>
@@ -39,14 +44,12 @@ export default function StepScreening({ values, errors, onChange }) {
       </select>
       <FieldError message={errors.filingType} />
 
-      <label htmlFor="means-dependents" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>Dependents (additional people other than filer(s))</label>
-      <p style={helperStyle}>If filing alone, household starts at 1. If filing jointly, household starts at 2. Add only additional dependents here.</p>
-      <select id="means-dependents" value={values.dependentsCount} style={inputStyle} onChange={(event) => onChange('dependentsCount', event.target.value)}>
-        {DEPENDENT_COUNTS.map((count) => (
-          <option key={count} value={count}>{count}</option>
-        ))}
+      <label htmlFor="means-household-size" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>How many people are in your household?</label>
+      <p style={helperStyle}>Include yourself, your spouse if you live together, and any children or other dependents who live with you. Count your spouse even if you’re the only one filing.</p>
+      <select id="means-household-size" value={values.householdSize} style={inputStyle} onChange={(event) => onChange('householdSize', event.target.value)}>
+        {PEOPLE_COUNTS.map((count) => <option key={count} value={count}>{count}</option>)}
       </select>
-      <FieldError message={errors.dependentsCount} />
+      <FieldError message={errors.householdSize} />
 
       <label htmlFor="means-residence" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>
         Do you own or rent your primary residence?
@@ -67,18 +70,16 @@ export default function StepScreening({ values, errors, onChange }) {
       </select>
       <FieldError message={errors.debtsPrimarilyConsumer} />
 
-      <label htmlFor="means-military" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>
-        Do you believe you may qualify for the military / National Guard / reservist exemption (Form 122A-1Supp)?
-      </label>
-      <select id="means-military" value={values.militaryExemption} style={inputStyle} onChange={(event) => onChange('militaryExemption', event.target.value)}>
-        <option value="no">No / Not sure</option>
-        <option value="yes">Yes / Possibly</option>
-      </select>
-      <FieldError message={errors.militaryExemption} />
-
-      <label htmlFor="means-filing-month" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>Expected filing month</label>
-      <input id="means-filing-month" type="month" value={values.filingMonth} style={inputStyle} onChange={(event) => onChange('filingMonth', event.target.value)} />
-      <FieldError message={errors.filingMonth} />
+      <label htmlFor="means-filing-date" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>What date do you anticipate filing for bankruptcy?</label>
+      <input id="means-filing-date" type="date" min={SUPPORTED_FROM} value={values.filingDate} style={inputStyle} onChange={(event) => onChange('filingDate', event.target.value)} />
+      <FieldError message={errors.filingDate || (values.filingDate && getDateCoverageMessage(values.filingDate))} />
+      <p style={helperStyle}>If you haven’t filed yet, enter your best estimate.</p>
+      <p style={helperStyle}><a className="means-test-table-link" href="https://www.justice.gov/ust/means-testing">Official USTP filing-date tables</a></p>
+      {tableStatus === 'loading' && <p role="status">Loading filing-date tables…</p>}
+      {tableStatus === 'error' && <p role="alert">Tables could not be loaded. <button type="button" onClick={onRetry}>Retry tables</button></p>}
+      {standards && <p role="status">Tables loaded for {standards.state}: median income effective {standards.period.medianEffective}; expenses effective {standards.period.expenseEffective}.</p>}
+      {standards?.period.provisional && <p data-testid="means-test-table-notice" role="status">{getPlanningEstimateMessage(standards.period)}</p>}
+      {standards && !standards.housingAvailable && <p role="alert">The income comparison is available, but this estimator has no verified housing table for {standards.state} for this filing date. It cannot complete an above-median expense estimate. Use the USTP tables with your attorney.</p>}
     </section>
   );
 }

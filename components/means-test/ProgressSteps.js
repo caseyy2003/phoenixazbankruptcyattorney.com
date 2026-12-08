@@ -1,12 +1,12 @@
 import React from 'react';
 
-export default function ProgressSteps({ steps, currentStep, onStepSelect }) {
+export default function ProgressSteps({ steps, currentStep, onStepSelect, canSelectStep = () => true }) {
   return (
     <ol style={{ display: 'flex', gap: 8, listStyle: 'none', padding: 0, margin: '0 0 18px 0', flexWrap: 'wrap' }}>
       {steps.map((label, idx) => {
         const isActive = currentStep === idx;
-        const isComplete = currentStep > idx;
-        const canGoToStep = idx <= currentStep;
+        const isComplete = currentStep > idx && canSelectStep(idx);
+        const canGoToStep = idx <= currentStep && canSelectStep(idx);
 
         return (
           <li key={label}>

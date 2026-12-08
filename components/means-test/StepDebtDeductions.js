@@ -1,4 +1,5 @@
 import React from 'react';
+import NumericInput from './NumericInput';
 
 function FieldError({ message }) {
   if (!message) return null;
@@ -10,33 +11,42 @@ function CarLoanSection({ carKey, label, values, errors, onChange }) {
     <div style={{ marginTop: 12, borderTop: '1px solid #e1e9f2', paddingTop: 10 }}>
       <h4 style={{ margin: '0 0 8px 0', color: '#1b3a55' }}>{label}</h4>
 
-      <label htmlFor={`${carKey}Financed`} style={{ fontWeight: 700, color: '#1b3a55' }}>Is this vehicle financed or leased?</label>
+      <label htmlFor={`${carKey}Status`} style={{ fontWeight: 700, color: '#1b3a55' }}>Loan, lease, or paid off?</label>
       <select
-        id={`${carKey}Financed`}
-        value={values[`${carKey}Financed`]}
-        onChange={(event) => onChange(`${carKey}Financed`, event.target.value)}
+        id={`${carKey}Status`}
+        value={values[`${carKey}Status`]}
+        onChange={(event) => onChange(`${carKey}Status`, event.target.value)}
         style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }}
       >
-        <option value="no">No</option>
-        <option value="yes">Yes</option>
+        <option value="paidOff">Paid off (no loan or lease payment)</option>
+        <option value="loan">Vehicle loan</option>
+        <option value="lease">Lease</option>
       </select>
 
+      {values[`${carKey}Status`] === 'loan' && <>
       <label htmlFor={`${carKey}Owed`} style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 10 }}>Amount still owed on this vehicle</label>
-      <input id={`${carKey}Owed`} type="text" inputMode="decimal" value={values[`${carKey}Owed`]} onChange={(event) => onChange(`${carKey}Owed`, event.target.value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
+      <NumericInput id={`${carKey}Owed`} type="text" inputMode="decimal" value={values[`${carKey}Owed`]} onChange={(value) => onChange(`${carKey}Owed`, value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
       <FieldError message={errors[`${carKey}Owed`]} />
+      <p style={{ fontSize: 13 }}>Balance is kept for your review. The estimate uses your payment and remaining term; ask your attorney about balloon payments, arrears, or multiple liens.</p>
+      </>}
 
+      {values[`${carKey}Status`] !== 'paidOff' && <>
       <label htmlFor={`${carKey}MonthlyPayment`} style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 10 }}>Monthly payment</label>
-      <input id={`${carKey}MonthlyPayment`} type="text" inputMode="decimal" value={values[`${carKey}MonthlyPayment`]} onChange={(event) => onChange(`${carKey}MonthlyPayment`, event.target.value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
+      <NumericInput id={`${carKey}MonthlyPayment`} type="text" inputMode="decimal" value={values[`${carKey}MonthlyPayment`]} onChange={(value) => onChange(`${carKey}MonthlyPayment`, value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
       <FieldError message={errors[`${carKey}MonthlyPayment`]} />
+      </>}
 
+      {values[`${carKey}Status`] === 'loan' && <>
       <label htmlFor={`${carKey}MonthsRemaining`} style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 10 }}>Months remaining to pay (calculation caps at 60)</label>
-      <input id={`${carKey}MonthsRemaining`} type="text" inputMode="numeric" value={values[`${carKey}MonthsRemaining`]} onChange={(event) => onChange(`${carKey}MonthsRemaining`, event.target.value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
+      <NumericInput id={`${carKey}MonthsRemaining`} type="text" inputMode="numeric" value={values[`${carKey}MonthsRemaining`]} onChange={(value) => onChange(`${carKey}MonthsRemaining`, value)} style={{ width: '100%', padding: '11px 10px', borderRadius: 8, border: '1px solid #c0cedd', marginTop: 6 }} />
       <FieldError message={errors[`${carKey}MonthsRemaining`]} />
+      </>}
+      <p style={{ fontSize: 13 }}>Paid-off vehicles receive an operating allowance only. A lease receives the ownership/lease standard with no separate lease-payment deduction. Loan payments are averaged over 60 months and offset separately for each vehicle.</p>
     </div>
   );
 }
 
-export default function StepDebtDeductions({ values, errors, onChange, filingType, vehicleOwnershipAllowance }) {
+export default function StepDebtDeductions({ values, errors, onChange, filingType, vehicleOwnershipAllowance, residenceOwnership, allowedVehicleCount, standards, county, onCountyChange }) {
   const inputStyle = {
     width: '100%',
     padding: '11px 10px',
@@ -52,42 +62,39 @@ export default function StepDebtDeductions({ values, errors, onChange, filingTyp
     <section>
       <h3 style={{ marginTop: 0, color: '#163a59' }}>Step 3: Debt Deductions</h3>
 
+      <label htmlFor="means-county" style={{ fontWeight: 700 }}>Select County</label>
+      <select id="means-county" value={county} style={inputStyle} onChange={(event) => onCountyChange(event.target.value)}>
+        <option value="">Choose…</option>
+        {standards?.counties.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+      <FieldError message={errors.county} />
+      {standards && !standards.housingAvailable && <p role="alert">This state’s housing table is unavailable for the selected filing date. No full expense estimate can be calculated. <a href="https://www.justice.gov/ust/means-testing">Open the official USTP tables</a>.</p>}
+      {residenceOwnership === 'owner' ? <>
       <label htmlFor="mortgagePayment" style={{ fontWeight: 700, color: '#1b3a55' }}>Average secured mortgage payment</label>
-      <input id="mortgagePayment" type="text" inputMode="decimal" value={values.mortgagePayment} style={inputStyle} onChange={(event) => onChange('mortgagePayment', event.target.value)} />
+      <NumericInput id="mortgagePayment" type="text" inputMode="decimal" value={values.mortgagePayment} style={inputStyle} onChange={(value) => onChange('mortgagePayment', value)} />
       <FieldError message={errors.mortgagePayment} />
+      <p style={{ fontSize: 13 }}>Add payments contractually due on all loans secured by your home during the 60 months after filing, then divide by 60 (Form 122A-2, line 9b). Enter 0 for a paid-off home. This amount is subtracted from the mortgage/rent standard and added once as secured debt.</p>
+      </> : <p>The county mortgage/rent standard is used for rent. Do not enter rent as a secured mortgage payment.</p>}
 
       <label htmlFor="vehicleCountClaimed" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>
         Number of vehicles for ownership/operating expense
       </label>
       <p style={{ margin: '4px 0 0 0', color: '#4b6277', fontSize: 13 }}>
-        You can enter any number, but we cap the means test calculation at {maxByFilingType} for this filing type.
+        This estimator counts up to {maxByFilingType} vehicle(s) for your filing type, including standard allowances and loan payments. This estimating assumption may differ from how a court treats an additional vehicle. Ask your attorney about local practice before relying on this estimate.
       </p>
-      <select id="vehicleCountClaimed" value={values.vehicleCountClaimed} style={inputStyle} onChange={(event) => onChange('vehicleCountClaimed', event.target.value)}>
-        {Array.from({ length: 9 }, (_, count) => (
+      <select id="vehicleCountClaimed" value={Math.min(Number(values.vehicleCountClaimed), maxByFilingType)} style={inputStyle} onChange={(event) => onChange('vehicleCountClaimed', event.target.value)}>
+        {Array.from({ length: maxByFilingType + 1 }, (_, count) => (
           <option key={count} value={count}>{count}</option>
         ))}
       </select>
       <FieldError message={errors.vehicleCountClaimed} />
       <p style={{ margin: '6px 0 0 0', color: '#314e64', fontSize: 13 }}>
-        Vehicle ownership expense used in calculation: <strong>${vehicleOwnershipAllowance.toLocaleString()}</strong>
+        Net vehicle ownership/lease allowance (before separately adding secured loan payments): <strong>${Number.isFinite(vehicleOwnershipAllowance) ? vehicleOwnershipAllowance.toLocaleString() : '—'}</strong>
       </p>
 
-      <CarLoanSection carKey="car1" label="Vehicle 1" values={values} errors={errors} onChange={onChange} />
-      <CarLoanSection carKey="car2" label="Vehicle 2" values={values} errors={errors} onChange={onChange} />
+      {allowedVehicleCount >= 1 && <CarLoanSection carKey="car1" label="Vehicle 1" values={values} errors={errors} onChange={onChange} />}
+      {allowedVehicleCount >= 2 && <CarLoanSection carKey="car2" label="Vehicle 2" values={values} errors={errors} onChange={onChange} />}
 
-      <label htmlFor="priorityDebt" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>Priority debt deduction</label>
-      <input id="priorityDebt" type="text" inputMode="decimal" value={values.priorityDebt} style={inputStyle} onChange={(event) => onChange('priorityDebt', event.target.value)} />
-      <FieldError message={errors.priorityDebt} />
-
-      <label htmlFor="chapter13AdminExpense" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>Chapter 13 administrative expense deduction (if applicable)</label>
-      <input id="chapter13AdminExpense" type="text" inputMode="decimal" value={values.chapter13AdminExpense} style={inputStyle} onChange={(event) => onChange('chapter13AdminExpense', event.target.value)} />
-      <FieldError message={errors.chapter13AdminExpense} />
-
-      <label htmlFor="nonPriorityUnsecuredDebt" style={{ fontWeight: 700, color: '#1b3a55', display: 'block', marginTop: 12 }}>
-        Non-priority unsecured debt total (optional)
-      </label>
-      <input id="nonPriorityUnsecuredDebt" type="text" inputMode="decimal" value={values.nonPriorityUnsecuredDebt} style={inputStyle} onChange={(event) => onChange('nonPriorityUnsecuredDebt', event.target.value)} />
-      <FieldError message={errors.nonPriorityUnsecuredDebt} />
     </section>
   );
 }
