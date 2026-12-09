@@ -6,6 +6,7 @@ import GridItem from "/components/Grid/GridItem.js";
 import Button from "/components/CustomButtons/Button.js";
 import sectionTextStyle from "/styles/jss/nextjs-material-kit-pro/pages/blogPostSections/sectionTextStyle.js";
 import NextImage from "next/image";
+import { mediaPublications } from "../data/mediaPublications";
 
 const useStyles = makeStyles((theme) => ({
   ...sectionTextStyle,
@@ -55,6 +56,8 @@ const useStyles = makeStyles((theme) => ({
     transition:
       "border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease",
 
+    "&:focus-visible": { outline: "3px solid #a97921", outlineOffset: 2 },
+
     "&:hover": {
       borderColor: "#b7c7db",
       boxShadow: "0 3px 10px rgba(0,0,0,0.06)",
@@ -62,6 +65,57 @@ const useStyles = makeStyles((theme) => ({
       textDecoration: "none",
       color: "#1557b0",
     },
+  },
+
+  profileLinkLabel: {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    minWidth: 0,
+  },
+
+  profileLogo: {
+    display: "block",
+    width: "auto",
+    height: 28,
+    maxWidth: 96,
+    objectFit: "contain",
+    flexShrink: 0,
+  },
+
+  mediaLogoGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    gap: 10,
+    margin: "0 0 20px",
+    "@media (max-width: 600px)": {
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    },
+  },
+
+  mediaLogoLink: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: 0,
+    minHeight: 68,
+    padding: "8px 14px",
+    border: "1px solid #e2e8f0",
+    borderRadius: 8,
+    background: "#fff",
+    "& img": {
+      display: "block",
+      width: "auto",
+      height: "auto",
+      maxWidth: "100%",
+      maxHeight: 34,
+      objectFit: "contain",
+    },
+    "& img[data-stacked='true']": {
+      maxHeight: 48,
+    },
+    "&:hover": { borderColor: "#b7c7db" },
+    "&:focus-visible": { outline: "3px solid #a97921", outlineOffset: 2 },
   },
 
   externalArrow: {
@@ -383,7 +437,17 @@ export default function ArizonaBankrutpcyExemptions() {
                     rel="noopener noreferrer"
                     className={classes.profileLink}
                   >
-                    <span>LinkedIn</span>
+                    <span className={classes.profileLinkLabel}>
+                      <NextImage
+                        className={classes.profileLogo}
+                        src="/img/profile-logos/linkedin.png"
+                        alt=""
+                        width={635}
+                        height={540}
+                        unoptimized
+                      />
+                      LinkedIn
+                    </span>
                     <span
                       className={classes.externalArrow}
                       aria-hidden="true"
@@ -398,7 +462,17 @@ export default function ArizonaBankrutpcyExemptions() {
                     rel="noopener noreferrer"
                     className={classes.profileLink}
                   >
-                    <span>Avvo Attorney Profile</span>
+                    <span className={classes.profileLinkLabel}>
+                      <NextImage
+                        className={classes.profileLogo}
+                        src="/img/profile-logos/avvo.gif"
+                        alt=""
+                        width={64}
+                        height={32}
+                        unoptimized
+                      />
+                      Avvo Attorney Profile
+                    </span>
                     <span
                       className={classes.externalArrow}
                       aria-hidden="true"
@@ -413,7 +487,17 @@ export default function ArizonaBankrutpcyExemptions() {
                     rel="noopener noreferrer"
                     className={classes.profileLink}
                   >
-                    <span>Justia Lawyer Profile</span>
+                    <span className={classes.profileLinkLabel}>
+                      <NextImage
+                        className={classes.profileLogo}
+                        src="/img/profile-logos/justia.svg"
+                        alt=""
+                        width={1300}
+                        height={391}
+                        unoptimized
+                      />
+                      Justia Lawyer Profile
+                    </span>
                     <span
                       className={classes.externalArrow}
                       aria-hidden="true"
@@ -434,6 +518,28 @@ export default function ArizonaBankrutpcyExemptions() {
                   media and publishes research on bankruptcy, consumer debt,
                   and related financial issues.
                 </p>
+
+                <div className={classes.mediaLogoGrid} role="group" aria-label="Selected news coverage">
+                  {mediaPublications.map((outlet) => (
+                    <a
+                      key={outlet.name}
+                      className={classes.mediaLogoLink}
+                      href={outlet.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Read Casey Yontz's coverage in ${outlet.name} (opens in a new tab)`}
+                    >
+                      <NextImage
+                        src={outlet.logo}
+                        alt=""
+                        width={outlet.width}
+                        height={outlet.height}
+                        data-stacked={outlet.name === "MoneyLion" ? "true" : undefined}
+                        unoptimized
+                      />
+                    </a>
+                  ))}
+                </div>
 
                 <div className={classes.mediaGrid}>
                   <div
