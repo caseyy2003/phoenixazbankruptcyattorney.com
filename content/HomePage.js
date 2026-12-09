@@ -834,11 +834,11 @@ export default function HomePage() {
             id="featured-in-heading"
             className={classes.authorityHeading}
           >
-            Quoted &amp; Featured in National Financial Media
+            Bankruptcy Lawyer in Phoenix Quoted in National Financial Media
           </h2>
 
           <div className={classes.authorityCopy}>
-            National publications turn to Casey Yontz for commentary on
+            National publications turn to bankruptcy lawyer Casey Yontz for commentary on
             bankruptcy, debt, foreclosure, creditor rights, and consumer
             finance.
           </div>
