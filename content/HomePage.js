@@ -68,8 +68,8 @@ const useStyles = makeStyles((theme) => ({
 
   publicationRow: {
     display: "grid",
-    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-    maxWidth: 940,
+    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+    maxWidth: 1020,
     margin: "0 auto",
     alignItems: "center",
     [theme.breakpoints.down("sm")]: {
@@ -87,10 +87,21 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     minWidth: 0,
     minHeight: 52,
-    padding: "5px 22px",
+    padding: "5px 14px",
     alignItems: "center",
     justifyContent: "center",
     borderLeft: "1px solid #d8d5cb",
+    textDecoration: "none",
+
+    "&:hover span": {
+      textDecoration: "underline",
+      textUnderlineOffset: 4,
+    },
+
+    "&:focus-visible": {
+      outline: "3px solid #a97921",
+      outlineOffset: -3,
+    },
 
     "&:first-child": {
       borderLeft: 0,
@@ -113,19 +124,11 @@ const useStyles = makeStyles((theme) => ({
         borderLeft: 0,
       },
 
-      "&:last-child": {
-        gridColumn: "1 / -1",
-        borderLeft: 0,
-      },
     },
 
     [theme.breakpoints.down("xs")]: {
       minHeight: 44,
       borderLeft: 0,
-
-      "&:last-child": {
-        gridColumn: "auto",
-      },
     },
   },
 
@@ -135,11 +138,7 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "1rem",
     fontWeight: 700,
     lineHeight: 1.3,
-    whiteSpace: "nowrap",
-
-    [theme.breakpoints.down("xs")]: {
-      whiteSpace: "normal",
-    },
+    overflowWrap: "anywhere",
   },
 
   contentSection: {
@@ -756,6 +755,7 @@ const useStyles = makeStyles((theme) => ({
 const publications = [
   {
     name: "U.S. News & World Report",
+    href: "https://money.usnews.com/loans/student-loans/articles/student-loan-disability-discharge-heres-what-you-need-to-know",
     logo: null,
     logoPath: "/img/media-logos/us-news-logo.svg",
     width: 190,
@@ -763,6 +763,7 @@ const publications = [
   },
   {
     name: "Yahoo Finance",
+    href: "https://finance.yahoo.com/markets/articles/bankruptcy-attorney-explains-exactly-creditors-121500208.html",
     logo: null,
     logoPath: "/img/media-logos/yahoo-finance-logo.svg",
     width: 160,
@@ -770,6 +771,7 @@ const publications = [
   },
   {
     name: "Better",
+    href: "https://better.com/content/recent-bankruptcies-mortgage-approval",
     logo: null,
     logoPath: "/img/media-logos/better-logo.svg",
     width: 112,
@@ -777,6 +779,7 @@ const publications = [
   },
   {
     name: "Moneywise",
+    href: "https://moneywise.com/news/real-estate-news/hoa-foreclosure-home-unpaid-assessments-debt",
     logo: null,
     logoPath: "/img/media-logos/moneywise-logo.svg",
     width: 144,
@@ -784,9 +787,18 @@ const publications = [
   },
   {
     name: "MoneyLion",
+    href: "https://www.moneylion.com/trending/money/things-most-americans-dont-know-about-student-loans",
     logo: null,
     logoPath: "/img/media-logos/moneylion-logo.svg",
     width: 144,
+    height: 34,
+  },
+  {
+    name: "Realtor.com",
+    href: "https://www.realtor.com/advice/finance/gen-z-skipping-rent-mortgages-to-fund-holiday-spending/",
+    logo: null,
+    logoPath: "/img/media-logos/realtor-com-logo.svg",
+    width: 164,
     height: 34,
   },
 ];
@@ -872,9 +884,13 @@ export default function HomePage() {
 
           <div className={classes.publicationRow}>
             {publications.map((publication) => (
-              <div
+              <a
                 className={classes.publication}
                 key={publication.name}
+                href={publication.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`Read Casey Yontz's coverage in ${publication.name} (opens in a new tab)`}
               >
                 {publication.logo ? (
                   <NextImage
@@ -889,7 +905,7 @@ export default function HomePage() {
                     {publication.name}
                   </span>
                 )}
-              </div>
+              </a>
             ))}
           </div>
         </div>
