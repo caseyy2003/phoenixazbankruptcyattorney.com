@@ -72,9 +72,14 @@ const useStyles = makeStyles((theme) => ({
     maxWidth: 1020,
     margin: "0 auto",
     alignItems: "center",
+    [theme.breakpoints.down("md")]: {
+      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+      maxWidth: 720,
+      rowGap: 12,
+    },
     [theme.breakpoints.down("sm")]: {
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      maxWidth: 620,
+      maxWidth: 450,
       rowGap: 18,
     },
     [theme.breakpoints.down("xs")]: {
@@ -86,7 +91,7 @@ const useStyles = makeStyles((theme) => ({
   publication: {
     display: "flex",
     minWidth: 0,
-    minHeight: 52,
+    minHeight: 60,
     padding: "5px 14px",
     alignItems: "center",
     justifyContent: "center",
@@ -116,8 +121,16 @@ const useStyles = makeStyles((theme) => ({
       objectFit: "contain",
     },
 
+    "& img[data-stacked='true']": {
+      maxHeight: 48,
+    },
+
+    [theme.breakpoints.between("sm", "md")]: {
+      "&:nth-child(3n + 1)": { borderLeft: 0 },
+    },
+
     [theme.breakpoints.down("sm")]: {
-      minHeight: 48,
+      minHeight: 54,
       padding: "4px 18px",
 
       "&:nth-child(odd)": {
@@ -750,56 +763,48 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-// Set `logo` to the matching local `logoPath` after an approved, official asset
-// has been added. Until then, the publication name remains the safe fallback.
 const publications = [
   {
     name: "U.S. News & World Report",
     href: "https://money.usnews.com/loans/student-loans/articles/student-loan-disability-discharge-heres-what-you-need-to-know",
-    logo: null,
-    logoPath: "/img/media-logos/us-news-logo.svg",
-    width: 190,
-    height: 34,
+    logo: "/img/media-logos/us-news-logo.svg",
+    width: 408,
+    height: 104,
   },
   {
     name: "Yahoo Finance",
     href: "https://finance.yahoo.com/markets/articles/bankruptcy-attorney-explains-exactly-creditors-121500208.html",
-    logo: null,
-    logoPath: "/img/media-logos/yahoo-finance-logo.svg",
-    width: 160,
-    height: 34,
-  },
-  {
-    name: "Better",
-    href: "https://better.com/content/recent-bankruptcies-mortgage-approval",
-    logo: null,
-    logoPath: "/img/media-logos/better-logo.svg",
-    width: 112,
-    height: 34,
-  },
-  {
-    name: "Moneywise",
-    href: "https://moneywise.com/news/real-estate-news/hoa-foreclosure-home-unpaid-assessments-debt",
-    logo: null,
-    logoPath: "/img/media-logos/moneywise-logo.svg",
-    width: 144,
-    height: 34,
-  },
-  {
-    name: "MoneyLion",
-    href: "https://www.moneylion.com/trending/money/things-most-americans-dont-know-about-student-loans",
-    logo: null,
-    logoPath: "/img/media-logos/moneylion-logo.svg",
-    width: 144,
-    height: 34,
+    logo: "/img/media-logos/yahoo-finance-logo.svg",
+    width: 142,
+    height: 20,
   },
   {
     name: "Realtor.com",
     href: "https://www.realtor.com/advice/finance/gen-z-skipping-rent-mortgages-to-fund-holiday-spending/",
-    logo: null,
-    logoPath: "/img/media-logos/realtor-com-logo.svg",
-    width: 164,
-    height: 34,
+    logo: "/img/media-logos/realtor-com-logo.svg",
+    width: 177,
+    height: 24,
+  },
+  {
+    name: "Moneywise",
+    href: "https://moneywise.com/news/real-estate-news/hoa-foreclosure-home-unpaid-assessments-debt",
+    logo: "/img/media-logos/moneywise-logo.webp",
+    width: 500,
+    height: 53,
+  },
+  {
+    name: "Better",
+    href: "https://better.com/content/recent-bankruptcies-mortgage-approval",
+    logo: "/img/media-logos/better-logo.svg",
+    width: 495,
+    height: 133,
+  },
+  {
+    name: "MoneyLion",
+    href: "https://www.moneylion.com/trending/money/things-most-americans-dont-know-about-student-loans",
+    logo: "/img/media-logos/moneylion-logo.webp",
+    width: 313,
+    height: 180,
   },
 ];
 
@@ -898,7 +903,8 @@ export default function HomePage() {
                     alt={publication.name}
                     width={publication.width}
                     height={publication.height}
-                    sizes={`${publication.width}px`}
+                    sizes="(max-width: 600px) 40vw, 145px"
+                    data-stacked={publication.name === "MoneyLion" ? "true" : undefined}
                   />
                 ) : (
                   <span className={classes.publicationName}>
