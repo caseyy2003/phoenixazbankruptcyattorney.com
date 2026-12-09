@@ -179,8 +179,8 @@ export default function MeansTestCalculatorPageContent() {
       , Attorney (18+ years bankruptcy experience)
     </div>
     <div>
-      <time dateTime="2026-11-23" itemProp="dateModified">
-        Last updated: November 23, 2026
+      <time dateTime="2026-12-08" itemProp="dateModified">
+        Last updated: December 8, 2026
       </time>
     </div>
     <div style={{ marginTop: "0.5rem" }}>
