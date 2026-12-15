@@ -69,7 +69,7 @@ const useStyles = makeStyles((theme) => ({
 
   publicationRow: {
     display: "grid",
-    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
     maxWidth: 1020,
     margin: "0 auto",
     alignItems: "center",

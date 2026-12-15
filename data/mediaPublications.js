@@ -1,5 +1,12 @@
 export const mediaPublications = [
   {
+    name: "USA TODAY",
+    href: "https://www.usatoday.com/story/money/money-management/credit-debt/debt-settlement-vs-debt-consolidation/93194356007/",
+    logo: "/img/media-logos/usa-today-logo.svg",
+    width: 600,
+    height: 90,
+  },
+  {
     name: "U.S. News & World Report",
     href: "https://money.usnews.com/loans/student-loans/articles/student-loan-disability-discharge-heres-what-you-need-to-know",
     logo: "/img/media-logos/us-news-logo.svg",
