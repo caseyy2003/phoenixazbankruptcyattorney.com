@@ -628,6 +628,29 @@ export default function ArizonaBankrutpcyExemptions() {
                       <span aria-hidden="true">↗</span>
                     </a>
                   </div>
+
+                  <div className={`${classes.mediaCard} ${classes.mediaCardResearch}`}>
+                    <div className={classes.mediaTopRow}>
+                      <p className={classes.mediaOutlet}>azcentral</p>
+                      <span className={classes.mediaType}>Press Release</span>
+                    </div>
+                    <p className={classes.mediaTitle}>
+                      What the New Chapter 13 Debt Limit Means
+                    </p>
+                    <p className={classes.mediaDescription}>
+                      Casey explained how the new combined debt limit could
+                      affect borrowers who exceeded one of the old limits.
+                    </p>
+                    <a
+                      href="https://www.azcentral.com/press-release/story/159470/usbankruptcyhelp-com-explains-the-new-2-75-million-chapter-13-bankruptcy-limit-for-secured-and-unsecured-debt/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={classes.mediaLink}
+                    >
+                      Read the press release on azcentral
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
                 </div>
 
                 <div className={classes.consultationWrap}>
