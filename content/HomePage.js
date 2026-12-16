@@ -870,16 +870,6 @@ export default function HomePage() {
               </a>
             ))}
           </div>
-          <p className={classes.authorityCopy}>
-            <a
-              href="https://www.azcentral.com/press-release/story/159470/usbankruptcyhelp-com-explains-the-new-2-75-million-chapter-13-bankruptcy-limit-for-secured-and-unsecured-debt/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={classes.link}
-            >
-              Press release on azcentral: What the new Chapter 13 debt limit means
-            </a>
-          </p>
         </div>
       </section>
 
