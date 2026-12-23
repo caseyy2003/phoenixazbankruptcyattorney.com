@@ -51,7 +51,7 @@ The calculator walks through many of the major factors that can affect chapter 1
   </li>
   <li>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span> 
-    Likely actual monthly payment range
+    Estimated minimum and budget-based monthly payments
   </li>
   <li>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
@@ -67,7 +67,7 @@ The calculator walks through many of the major factors that can affect chapter 1
   </li>
   <li>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>
-    Your disposable income (DMI)
+    Your monthly cash remaining after budget expenses
   </li>
   <li>
     <span aria-hidden="true" style={{ marginRight: "0.5ch" }}>•</span>

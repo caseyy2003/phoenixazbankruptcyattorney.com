@@ -7,7 +7,7 @@ const test = require('node:test');
 const root = path.join(__dirname, '..');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-test', name + '.json'), 'utf8'));
 const data = { oldExpenses: json('20251101-expenses'), newExpenses: json('20260715-expenses'), oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
-const source = ['numberFormatting', 'tablePeriods', 'calculations', 'irsStandardsData', 'standardsRepository', 'expenseEstimate', 'validation', 'resultClassification', 'dateHelpers'].map(name => fs.readFileSync(path.join(root, 'lib/means-test', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
+const source = ['numberFormatting', 'tablePeriods', 'medianRepository', 'calculations', 'irsStandardsData', 'standardsRepository', 'expenseEstimate', 'validation', 'resultClassification', 'dateHelpers'].map(name => fs.readFileSync(path.join(root, 'lib/means-test', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
 const h = vm.runInNewContext(source + '\n({ getStandardsForState, getTablePeriod, getPlanningEstimateMessage, TABLE_PERIODS, getDatedMedianIncome, getNationalStandardAmount, getHealthCareAllowance, getHousingAllowances, calculateVehicleDeduction, calculateExpenseEstimate, validateScreeningStep, validateExpenseHousehold, classifyMeansTestResult, classifyMedianResult, getIncomeLookbackPeriod })', data);
 const standard = (state='California', date='2026-10-07') => h.getStandardsForState(state, date);
 const screening = { state: 'California', filingDate: '2026-10-07', county: '06037', filingType:'individual', householdSize:'1', expensePeople:'1', age65OrOlder:'0', residenceOwnership:'renter', debtsPrimarilyConsumer:'yes' };
@@ -204,3 +204,4 @@ test('omitted priority/admin deductions cannot silently reduce the consumer esti
     assert(!Object.hasOwn(legacy.fields,'chapter13AdminExpense'));
   }
 });
+

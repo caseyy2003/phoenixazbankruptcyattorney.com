@@ -1,0 +1,258 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+const root = path.join(__dirname, '..');
+const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-test', name + '.json'), 'utf8'));
+const context = { oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
+const files = ['means-test/tablePeriods', 'means-test/medianRepository', 'chapter13/estimatorSchema', 'chapter13/calculations', 'chapter13/validation'];
+const source = files.map(name => fs.readFileSync(path.join(root, 'lib', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
+const h = vm.runInNewContext(source + '\n({ getMedianForState, MEDIAN_STATES, createInitialChapter13Form, newVehicle, newProperty, newTax, determinePlanTerm, grossUpForTrustee, vehicleDaysSinceDebt, estimateVehicleSecuredTreatment, calculateChapter13Estimate, calculateNonExemptEquity, validateChapter13Step, validateChapter13Form, amortizedMonthlyPayment })', context);
+const near = (actual, expected, tolerance = 0.01) => assert(Math.abs(actual - expected) <= tolerance, `Expected ${expected}, received ${actual}`);
+const form = (date = '2026-12-23') => {
+  const f = h.createInitialChapter13Form(date);
+  Object.assign(f, { currentMonthlyIncome: '3000', netMonthlyIncome: '4000', budgetConfirmed: true });
+  Object.assign(f.attorneyAndTrustee, { totalAttorneyFees: '0', paidBeforeFiling: '0', trusteePercent: '8' });
+  f.taxes.unsecuredNonpriorityDebtAmount = '0';
+  f.budget.housingExpense = '1000';
+  return f;
+};
+const vehicle = (overrides = {}) => ({ ...h.newVehicle(), value: '12000', owed: '20000', planInterestRate: '6', purchaseMoneyPersonalUse: 'yes', debtDate: '2026-01-01', ...overrides });
+const attachVehicle = (f, v = vehicle()) => { f.vehicles.vehicleCount = '1'; f.vehicles.items = [v]; return f; };
+const result = (f) => h.calculateChapter13Estimate(f);
+
+test('all 50 states and DC use the applicable filing-date table and extra person increment', () => {
+  assert.equal(h.MEDIAN_STATES.length, 51);
+  for (const [state, values] of Object.entries(context.decemberMedian.values)) {
+    assert.deepEqual([...h.getMedianForState(state, '2026-12-01').median], values);
+  }
+  assert.equal(h.getMedianForState('Arizona', '2026-11-30').median[0], 73935);
+  assert.equal(h.getMedianForState('Arizona', '2026-12-01').median[0], 75555);
+  assert.equal(h.getMedianForState('Arizona', '2026-02-28').median[0], 72039);
+  assert.equal(h.getMedianForState('District of Columbia', '2026-12-23').median[0], 93268);
+  assert.equal(h.getMedianForState('District of Columbia', '2026-11-30').median[0], 85391);
+  assert.equal(h.getMedianForState('District of Columbia', '2025-11-01').median[0], 83202);
+  assert.equal(h.determinePlanTerm({ state: 'Arizona', filingDate: '2026-12-23', currentMonthlyIncome: '7500', householdSize: 6 }).medianAnnual, 144232);
+  assert.equal(h.getMedianForState('Arizona', '2026-02-30'), null);
+  assert.equal(h.getMedianForState('Arizona', '2026-12-23').medianProvisional, false);
+  assert.equal(h.getMedianForState('Arizona', '2027-01-01').medianProvisional, true);
+  assert.equal(h.getMedianForState('Alaska', '2026-10-31').period.median, '20260401');
+});
+
+test('median changes and household size change the applicable commitment period', () => {
+  const f = form('2026-11-30');
+  f.currentMonthlyIncome = '6250';
+  assert.equal(result(f).planTerm.commitmentMonths, 60);
+  f.filingDate = '2026-12-01';
+  assert.equal(result(f).planTerm.commitmentMonths, 36);
+  f.currentMonthlyIncome = '8000';
+  f.householdSize = '3';
+  assert.equal(result(f).planTerm.commitmentMonths, 36);
+  f.householdSize = '1';
+  assert.equal(result(f).planTerm.commitmentMonths, 60);
+  f.currentMonthlyIncome = '6296.25'; // exactly $75,555 annualized
+  assert.equal(result(f).planTerm.commitmentMonths, 60);
+  f.currentMonthlyIncome = '6296.24';
+  assert.equal(result(f).planTerm.commitmentMonths, 36);
+  f.currentMonthlyIncome = '';
+  assert.equal(result(f), null);
+});
+
+test('trustee is grossed up from payments received, percentage is capped', () => {
+  for (const rate of [0, 8, 10, 25]) {
+    const gross = h.grossUpForTrustee(36000, rate);
+    near(gross.grossPlanBase * (1 - gross.trusteeRate), 36000, 1e-8);
+    near(gross.trusteeRate, Math.min(rate, 10) / 100, 1e-9);
+  }
+  near(h.grossUpForTrustee(36000, 8).grossPlanBase / 36, 1086.9565217391305, 1e-8);
+});
+
+test('exact 910-day boundary, full-claim amortization and unsecured deficiency', () => {
+  const f = form();
+  const base = vehicle();
+  const date910 = new Date(Date.parse(f.filingDate) - 910 * 86400000).toISOString().slice(0, 10);
+  const date911 = new Date(Date.parse(f.filingDate) - 911 * 86400000).toISOString().slice(0, 10);
+  assert.equal(h.vehicleDaysSinceDebt(date910, f.filingDate), 910);
+  assert.equal(h.vehicleDaysSinceDebt(date911, f.filingDate), 911);
+  const inside = h.estimateVehicleSecuredTreatment({ ...base, debtDate: date910, behind: 'yes', arrearsAmount: '1000' }, 60, f.filingDate);
+  near(inside.securedClaimEstimate / 60, 386.6560305886, 1e-8);
+  assert.equal(inside.arrearsToCure, 0);
+  assert.equal(inside.unsecuredDeficiency, 0);
+  const outside = h.estimateVehicleSecuredTreatment({ ...base, debtDate: date911 }, 60, f.filingDate);
+  near(outside.securedClaimEstimate / 60, 231.9936183531, 1e-8);
+  assert.equal(outside.unsecuredDeficiency, 8000);
+  assert.equal(h.estimateVehicleSecuredTreatment({ ...base, debtDate: '' }, 60, f.filingDate).unsecuredDeficiency, 0);
+  assert.equal(h.estimateVehicleSecuredTreatment({ ...base, purchaseMoneyPersonalUse: 'unknown' }, 60, f.filingDate).unsecuredDeficiency, 0);
+  assert.equal(h.estimateVehicleSecuredTreatment({ ...base, purchaseMoneyPersonalUse: 'no', cramdownConfirmed: 'yes' }, 60, f.filingDate).unsecuredDeficiency, 8000);
+  near(h.amortizedMonthlyPayment(12000, 0, 60), 200);
+});
+
+test('amortization independently changes the 36- and 60-month scenario totals and includes deficiencies once', () => {
+  const f = attachVehicle(form(), vehicle({ debtDate: '2023-01-01' }));
+  const e = result(f);
+  near(e.totals.estimatedMonthlyAt36, Math.ceil(h.amortizedMonthlyPayment(12000, 6, 36) / .92 * 100) / 100);
+  near(e.totals.estimatedMonthlyAt60, Math.ceil(h.amortizedMonthlyPayment(12000, 6, 60) / .92 * 100) / 100);
+  assert.equal(e.totals.totalGeneralUnsecuredDebt, 8000);
+});
+
+test('Arizona defaulted mortgage includes ongoing conduit and cure, direct exception correctly removes conduit', () => {
+  const f = form();
+  f.currentMonthlyIncome = '6500'; f.netMonthlyIncome = '4000';
+  f.attorneyAndTrustee.trusteePercent = '10';
+  f.primaryResidence = { ...f.primaryResidence, ownsHome: 'yes', hasMortgage: 'yes', homeValue: '250000', mortgage1Owed: '200000', exemptAmount: '50000',
+    keepHome: 'yes', monthlyMortgagePayment: '1800', behind: 'yes', arrearsAmount: '10800', cureArrearsThroughPlan: 'no' };
+  f.budget.housingExpense = '0'; // loan is not double-counted
+  let e = result(f);
+  assert.equal(e.planTerm.planLengthMonths, 60);
+  assert.equal(e.drivers.homeConduitMonthly, 1800);
+  assert.equal(e.drivers.homeArrearsToCure, 10800);
+  assert.equal(e.drivers.directMortgageMonthly, 0);
+  near(e.totals.requiredFeasiblePayment, 2200);
+  f.attorneyAndTrustee.trusteePercent = '8';
+  near(result(f).totals.requiredFeasiblePayment, 2195.66);
+  f.primaryResidence.courtApprovedDirect = 'yes';
+  f.primaryResidence.cureArrearsThroughPlan = 'yes';
+  f.primaryResidence.payThroughPlan = 'yes'; // hidden stale input
+  e = result(f);
+  assert.equal(e.drivers.homeConduitMonthly, 0);
+  assert.equal(e.drivers.directMortgageMonthly, 1800);
+  near(e.totals.requiredFeasiblePayment, 195.66);
+  f.primaryResidence.behind = 'no';
+  f.primaryResidence.payThroughPlan = 'no';
+  assert.equal(result(f).drivers.homeArrearsToCure, 0);
+  assert.equal(result(f).drivers.homeConduitMonthly, 0);
+});
+
+test('only the defaulted mortgage is conduit for a two-mortgage Arizona case', () => {
+  const f = form();
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'yes', keepHome: 'yes', mortgageCount: '2', monthlyMortgagePayment: '2400',
+    defaultedMonthlyPayment: '1800', mortgage1Owed: '100000', mortgage2Owed: '20000', homeValue: '125000', exemptAmount: '5000', behind: 'yes', arrearsAmount: '10000' });
+  let e = result(f);
+  assert.equal(e.drivers.homeConduitMonthly, 1800);
+  assert.equal(e.drivers.directMortgageMonthly, 600);
+  f.state = 'Texas';
+  f.primaryResidence.payThroughPlan = 'no';
+  e = result(f);
+  assert.equal(e.drivers.homeConduitMonthly, 0);
+  assert.equal(e.drivers.directMortgageMonthly, 2400);
+  f.primaryResidence.payThroughPlan = 'yes';
+  assert.equal(result(f).drivers.homeConduitMonthly, 2400);
+});
+
+test('direct payments reduce budget, negative cash flow and shortfalls remain visible', () => {
+  const f = attachVehicle(form(), vehicle({ payThroughPlan: 'no', monthlyPayment: '450' }));
+  f.netMonthlyIncome = '3000';
+  f.budget.housingExpense = '2000';
+  let e = result(f);
+  assert.equal(e.totals.netIncomeAfterScheduleJ, 550);
+  f.netMonthlyIncome = '2000';
+  e = result(f);
+  assert.equal(e.totals.netIncomeAfterScheduleJ, -450);
+  assert.equal(e.feasibility.shortfall, 450);
+  assert.equal(e.feasibility.outcome, 'likely_difficult');
+});
+
+test('liquidation floor includes primary home, paid-off vehicles, ownership share and priority costs, capped at remaining unsecured debt', () => {
+  const f = attachVehicle(form(), vehicle({ hasLoan: 'no', value: '25000', exemptAmount: '16500' }));
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'yes', homeValue: '700000', mortgage1Owed: '150000', exemptAmount: '437600', ownershipPercent: '100', monthlyMortgagePayment: '1500' });
+  f.taxes.unsecuredNonpriorityDebtAmount = '100000';
+  f.otherAssets.liquidationCosts = '5000';
+  f.domesticSupport.owesSupportArrears = 'yes';
+  f.domesticSupport.arrearageAmount = '20000';
+  let e = result(f);
+  near(e.drivers.homeNonExempt, 112400);
+  near(e.drivers.vehicleEquity, 8500);
+  near(e.drivers.bestInterestFloor, 95900);
+  f.taxes.unsecuredNonpriorityDebtAmount = '10000';
+  assert.equal(result(f).drivers.bestInterestFloor, 10000);
+  assert.equal(h.calculateNonExemptEquity({ value: 100000, liens: [40000], ownershipPercent: 50, exemptAmount: 10000 }).nonExemptEquity, 20000);
+});
+
+test('toggling hidden taxes, properties, mortgage loans and counts excludes previous values', () => {
+  const f = form();
+  f.taxes.items = [{ ...h.newTax(), treatment: 'priority', amount: '10000' }];
+  f.otherRealEstate.properties = [{ ...h.newProperty(), hasLoan: 'yes', value: '200000', loan1Owed: '100000', loan2Owed: '10000', exemptAmount: '0', monthlyPayment: '1000', behind: 'yes', arrearsAmount: '6000' }];
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'no', homeValue: '500000', exemptAmount: '437600', mortgage1Owed: '400000', behind: 'yes', arrearsAmount: '10000' });
+  let e = result(f);
+  assert.equal(e.drivers.priorityTaxDebt, 0);
+  assert.equal(e.drivers.otherRealEstateArrears, 0);
+  assert.equal(e.drivers.otherRealEstateNonExempt, 0);
+  assert.equal(e.drivers.homeArrearsToCure, 0);
+  assert.equal(e.drivers.homeNonExempt, 62400);
+  f.otherRealEstate.hasOtherRealEstate = 'yes';
+  e = result(f);
+  assert.equal(e.drivers.otherRealEstateNonExempt, 100000);
+  f.taxes.owesTaxes = 'yes';
+  assert.equal(result(f).drivers.priorityTaxDebt, 10000);
+  f.primaryResidence.ownsHome = 'no';
+  assert.equal(result(f).drivers.homeNonExempt, 0);
+});
+
+test('tax treatment separates confirmed priority and secured claims, nonpriority and unknown reserves', () => {
+  const f = form();
+  f.taxes.owesTaxes = 'yes';
+  f.taxes.items = [['priority', 1000], ['secured', 2000], ['unknown', 3000], ['nonpriority', 4000], ['nonpriority_nondischargeable', 5000]].map(([treatment, amount]) => ({ treatment, amount }));
+  const e = result(f);
+  assert.equal(e.drivers.priorityTaxDebt, 1000);
+  assert.equal(e.drivers.securedTaxDebt, 2000);
+  assert.equal(e.drivers.uncertainTaxDebt, 3000);
+  assert.equal(e.totals.totalGeneralUnsecuredDebt, 9000);
+  assert.equal(e.totals.netBaseAmount, 6000);
+});
+
+test('budget-based amount capped at full modeled claims; no arbitrary below-minimum range', () => {
+  const f = form();
+  f.taxes.unsecuredNonpriorityDebtAmount = '1000';
+  f.attorneyAndTrustee.totalAttorneyFees = '4500';
+  f.attorneyAndTrustee.paidBeforeFiling = '1000';
+  const e = result(f);
+  near(e.totals.requiredFeasiblePayment, 105.68);
+  near(e.totals.fullPayment, 135.87);
+  assert.equal(e.totals.probableUserPayment, e.totals.fullPayment);
+  assert.equal(e.totals.budgetScenarioUnsecuredPaid, 1000);
+  assert.equal(e.estimates.lowEstimate, e.totals.requiredFeasiblePayment);
+  assert.equal(e.estimates.highEstimate, e.totals.probableUserPayment);
+});
+
+test('shorter term funds all unsecured claims; below-median extension and optional projected unsecured distribution', () => {
+  const f = form();
+  f.currentMonthlyIncome = '9000';
+  f.taxes.unsecuredNonpriorityDebtAmount = '36000';
+  f.requestedMonths = '36';
+  let e = result(f);
+  assert.equal(e.planTerm.fullPaymentRequired, true);
+  assert.equal(e.totals.requiredUnsecuredPayment, 36000);
+  near(e.totals.requiredFeasiblePayment, 1086.96);
+  f.requestedMonths = '';
+  f.budget.projectedUnsecuredMonthly = '200';
+  assert.equal(result(f).totals.requiredUnsecuredPayment, 12000);
+  f.currentMonthlyIncome = '3000';
+  f.requestedMonths = '60';
+  e = result(f);
+  assert.equal(e.planTerm.extensionForCause, true);
+  assert.equal(e.totals.requiredUnsecuredPayment, 12000);
+});
+
+test('validation requires essential answers, ignores hidden fields, rejects invalid percentages and amounts', () => {
+  const f = form();
+  assert.equal(Object.keys(h.validateChapter13Form(f)).length, 0);
+  const empty = h.createInitialChapter13Form('2026-12-23');
+  assert(h.validateChapter13Form(empty).currentMonthlyIncome);
+  assert(h.validateChapter13Form(empty)['taxes.unsecuredNonpriorityDebtAmount']);
+  assert(h.validateChapter13Form(empty).budgetConfirmed);
+  f.attorneyAndTrustee.trusteePercent = '15';
+  assert(h.validateChapter13Step(7, f)['attorneyAndTrustee.trusteePercent']);
+  f.attorneyAndTrustee.trusteePercent = '8';
+  f.netMonthlyIncome = '-100';
+  assert(h.validateChapter13Step(1, f).netMonthlyIncome);
+  f.netMonthlyIncome = '4000';
+  attachVehicle(f, vehicle({ owed: '5000', value: '12000', exemptAmount: '', planInterestRate: '' }));
+  assert(h.validateChapter13Step(4, f)['vehicle.0.exemptAmount']);
+  assert(h.validateChapter13Step(4, f)['vehicle.0.planInterestRate']);
+  f.vehicles.items[0].exemptAmount = '7000';
+  f.vehicles.items[0].planInterestRate = '6';
+  assert.equal(Object.keys(h.validateChapter13Step(4, f)).length, 0);
+  f.otherRealEstate.properties = [{ ...h.newProperty(), value: '' }];
+  assert.equal(Object.keys(h.validateChapter13Step(3, f)).length, 0);
+});
