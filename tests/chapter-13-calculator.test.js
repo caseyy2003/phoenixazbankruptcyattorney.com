@@ -8,7 +8,7 @@ const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-te
 const context = { oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
 const files = ['means-test/tablePeriods', 'means-test/medianRepository', 'chapter13/estimatorSchema', 'chapter13/calculations', 'chapter13/validation'];
 const source = files.map(name => fs.readFileSync(path.join(root, 'lib', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
-const h = vm.runInNewContext(source + '\n({ getMedianForState, MEDIAN_STATES, createInitialChapter13Form, newVehicle, newProperty, newTax, determinePlanTerm, grossUpForTrustee, vehicleDaysSinceDebt, estimateVehicleSecuredTreatment, calculateChapter13Estimate, calculateNonExemptEquity, validateChapter13Step, validateChapter13Form, amortizedMonthlyPayment })', context);
+const h = vm.runInNewContext(source + '\n({ getMedianForState, MEDIAN_STATES, createInitialChapter13Form, updateFilingHousehold, newVehicle, newProperty, newTax, determinePlanTerm, grossUpForTrustee, vehicleDaysSinceDebt, estimateVehicleSecuredTreatment, calculateChapter13Estimate, calculateNonExemptEquity, validateChapter13Step, validateChapter13Form, amortizedMonthlyPayment })', context);
 const near = (actual, expected, tolerance = 0.01) => assert(Math.abs(actual - expected) <= tolerance, `Expected ${expected}, received ${actual}`);
 const form = (date = '2026-12-23') => {
   const f = h.createInitialChapter13Form(date);
@@ -255,4 +255,40 @@ test('validation requires essential answers, ignores hidden fields, rejects inva
   assert.equal(Object.keys(h.validateChapter13Step(4, f)).length, 0);
   f.otherRealEstate.properties = [{ ...h.newProperty(), value: '' }];
   assert.equal(Object.keys(h.validateChapter13Step(3, f)).length, 0);
+});
+
+test('filing choice seeds household size at one or two and preserves an intentional larger household', () => {
+  let f = h.createInitialChapter13Form('2026-12-23');
+  assert.equal(f.filingType, 'individual');
+  assert.equal(f.householdSize, '1');
+  assert.equal(f.requestedMonths, undefined);
+  f = h.updateFilingHousehold(f, 'filingType', 'joint');
+  assert.equal(f.householdSize, '2');
+  f = h.updateFilingHousehold(f, 'filingType', 'individual');
+  assert.equal(f.householdSize, '1');
+  f = h.updateFilingHousehold(f, 'householdSize', '4');
+  f = h.updateFilingHousehold(f, 'filingType', 'joint');
+  assert.equal(f.householdSize, '4');
+  f = h.updateFilingHousehold(f, 'filingType', 'individual');
+  assert.equal(f.householdSize, '4');
+  f = h.updateFilingHousehold(f, 'householdSize', '1');
+  f = h.updateFilingHousehold(f, 'filingType', 'joint');
+  assert.equal(f.householdSize, '2');
+  f = h.updateFilingHousehold(f, 'householdSize', '1');
+  assert(h.validateChapter13Step(0, f).householdSize);
+  f = h.updateFilingHousehold(f, 'householdSize', '2');
+  assert.equal(Object.keys(h.validateChapter13Step(0, f)).length, 0);
+});
+
+test('individual filing may include a spouse and dependents; plan length uses entered income and household size', () => {
+  const f = form();
+  f.filingType = 'individual';
+  f.householdSize = '3';
+  f.currentMonthlyIncome = '8000';
+  assert.equal(Object.keys(h.validateChapter13Step(0, f)).length, 0);
+  assert.equal(result(f).planTerm.planLengthMonths, 36);
+  f.filingType = 'joint';
+  assert.equal(result(f).planTerm.planLengthMonths, 36);
+  f.householdSize = '2';
+  assert.equal(result(f).planTerm.planLengthMonths, 60);
 });

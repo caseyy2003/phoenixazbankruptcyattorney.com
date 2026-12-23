@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CHAPTER13_INTAKE_SCHEMA, TAX_TYPE_OPTIONS, SCHEDULE_J_FIELDS,
-  createInitialChapter13Form, newProperty, newVehicle, newTax,
+  createInitialChapter13Form, updateFilingHousehold, newProperty, newVehicle, newTax,
 } from '../../lib/chapter13/estimatorSchema';
 import { calculateChapter13Estimate, determinePlanTerm, getRealEstateTreatment } from '../../lib/chapter13/calculations';
 import { validateChapter13Step, validateChapter13Form } from '../../lib/chapter13/validation';
@@ -176,13 +176,13 @@ export default function Chapter13PlanPaymentEstimator() {
 
   function update(path, value) {
     setForm((previous) => {
+      if (path === 'filingType' || path === 'householdSize') return updateFilingHousehold(previous, path, value);
       const next = copy(previous);
       const parts = path.split('.');
       let obj = next;
       for (let i = 0; i < parts.length - 1; i += 1) obj = obj[parts[i]];
       obj[parts[parts.length - 1]] = value;
       if (path.startsWith('budget.') && path !== 'budget.projectedUnsecuredMonthly') next.budgetConfirmed = false;
-      if (path === 'maritalStatus' && value === 'married' && Number(next.householdSize) === 1) next.householdSize = '2';
       return next;
     });
     setErrors({});
@@ -256,17 +256,18 @@ export default function Chapter13PlanPaymentEstimator() {
       case 0: return <>
         {select('state', 'What state do you live in?', MEDIAN_STATES)}
         {date('filingDate', 'Expected bankruptcy filing date', 'The calculator uses the median income table effective on this date.', SUPPORTED_FROM)}
-        {select('maritalStatus', 'Are you single or married?', [['single', 'Single'], ['married', 'Married']])}
-        {number('householdSize', 'How many people are in your household?', 'Include yourself, your spouse where applicable, and dependents. Confirm unusual household situations with an attorney.', true)}
+        {select('filingType', 'Will your spouse be filing bankruptcy with you?', [['individual', 'No, I am filing on my own'], ['joint', 'Yes, we are filing together']])}
+        {number('householdSize', 'How many people are in your household?', 'Include yourself, your spouse if they live with you (even if they are not filing), and your dependents.', true)}
       </>;
       case 1: return <>
-        {number('currentMonthlyIncome', 'Average qualifying monthly income during the six full months before filing', <>
-          {getIncomeLookbackPeriod(form.filingDate.slice(0, 7)) && <>Income period: {getIncomeLookbackPeriod(form.filingDate.slice(0, 7))}. </>}
-          Include qualifying income of both spouses for the commitment-period calculation. Exclude benefits and payments excluded by law, such as Social Security benefits. Use <a style={inlineLink} href="https://www.uscourts.gov/forms-rules/forms/chapter-13-statement-your-current-monthly-income-and-calculation-commitment-period-0" target="_blank" rel="noreferrer">Official Form 122C-1</a> if you are unsure.
+        {number('currentMonthlyIncome', 'Average gross monthly income (before taxes and deductions)', <>
+          Use the average of all qualifying income for the six full months before filing. {getIncomeLookbackPeriod(form.filingDate.slice(0, 7)) && <>({getIncomeLookbackPeriod(form.filingDate.slice(0, 7))}). </>}
+          {form.filingType === 'joint' ? 'Combine both spouses’ income.' : 'Include your spouse’s income if applicable, even if they are not filing.'} Exclude Social Security benefits. See <a style={inlineLink} href="https://www.uscourts.gov/forms-rules/forms/chapter-13-statement-your-current-monthly-income-and-calculation-commitment-period-0" target="_blank" rel="noreferrer">other income exclusions</a> (Form 122C-1).
         </>)}
-        {number('netMonthlyIncome', 'Current monthly household take-home income available for your budget', 'Use actual income and regular contributions available to pay household expenses, after payroll deductions. This can differ from the six-month income average.')}
-        {term.commitmentMonths && <div style={calloutStyle}>Based on the qualifying income entered, the estimated applicable commitment period is <strong>{term.commitmentMonths} months</strong>.</div>}
-        {number('requestedMonths', 'Alternative plan length in months (optional)', 'Leave blank for the median-based term. A shorter term generally requires full payment of allowed unsecured claims; an above-36-month below-median term requires court approval for cause.', true)}
+        {number('netMonthlyIncome', 'Current monthly take-home income (after deductions)', form.filingType === 'joint'
+          ? 'Combine what you and your spouse currently receive each month after taxes and payroll deductions. Include other regular income available for household expenses.'
+          : 'Enter your current income after taxes and payroll deductions, including your spouse’s income and other regular income available to the household.')}
+        {term.commitmentMonths && <div style={calloutStyle}>Estimated plan length based on your income and household size: <strong>{term.commitmentMonths} months ({term.commitmentMonths / 12} years)</strong>.</div>}
       </>;
       case 2: return <>
         {yn('primaryResidence.ownsHome', 'Do you own a primary residence?')}
