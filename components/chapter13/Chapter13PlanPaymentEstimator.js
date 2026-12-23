@@ -8,16 +8,9 @@ import { validateChapter13Step, validateChapter13Form } from '../../lib/chapter1
 import { getMedianForState, MEDIAN_STATES, MEDIAN_VERIFIED_AS_OF } from '../../lib/means-test/medianRepository';
 import { SUPPORTED_FROM } from '../../lib/means-test/tablePeriods';
 import { getIncomeLookbackPeriod } from '../../lib/means-test/dateHelpers';
+import styles from './Chapter13PlanPaymentEstimator.module.css';
 
 const STEP_TITLES = CHAPTER13_INTAKE_SCHEMA.map((s) => s.title);
-const fieldStyle = { width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 8, border: '1px solid #d3dde8' };
-const labelStyle = { fontWeight: 600, color: '#1d3c56', marginBottom: 4 };
-const hintStyle = { marginTop: 4, fontSize: 13, color: '#4c6073' };
-const panelStyle = { border: '1px solid #d9e4ef', borderRadius: 10, padding: 12, marginBottom: 12 };
-const calloutStyle = { background: '#f4f9ff', border: '1px solid #d9e8f8', borderRadius: 10, padding: 12, marginBottom: 12, color: '#304f68' };
-const secondaryButton = { border: '1px solid #bfd3e7', background: '#fff', color: '#1e466a', borderRadius: 8, padding: '10px 14px', fontWeight: 600 };
-const primaryButton = { border: 'none', background: '#1f5c8f', color: '#fff', borderRadius: 8, padding: '10px 14px', fontWeight: 600 };
-const inlineLink = { color: '#0656d3', textDecoration: 'underline' };
 const currency = (value) => Number(value || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const localDate = () => {
   const now = new Date();
@@ -37,49 +30,146 @@ function displayNumber(value) {
   return fraction === undefined ? formatted : `${formatted}.${fraction}`;
 }
 
-function NumberField({ label, value, onChange, helper, error, integer = false }) {
+const STEP_HEADINGS = [
+  'Tell us about your household', 'Tell us about your income', 'Your primary residence',
+  'Other real estate', 'Your vehicles', 'Taxes and support', 'Other nonexempt assets',
+  'Attorney and trustee fees', 'Your monthly budget', 'Your Chapter 13 estimate',
+];
+
+function CalculatorHeader() {
   return (
-    <label style={{ display: 'block', marginBottom: 12 }}>
-      <div style={labelStyle}>{label}</div>
-      <input value={displayNumber(value)} onChange={(e) => onChange(e.target.value.replace(/,/g, '').trim())}
-        type="text" inputMode={integer ? 'numeric' : 'decimal'} style={{ ...fieldStyle, ...(error ? { borderColor: '#b42318' } : {}) }}
-        aria-invalid={!!error} />
-      {helper && <div style={hintStyle}>{helper}</div>}
-      {error && <div style={{ ...hintStyle, color: '#9b2017' }}>{error}</div>}
+    <div className={styles.masthead}>
+      <div className={styles.brand}>Yontz Law, PLLC.</div>
+      <h2>Chapter 13 Plan Payment Calculator</h2>
+      <svg className={styles.ridge} viewBox="0 0 430 128" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#ffd19a" strokeWidth="0.7">
+          <circle cx="322" cy="70" r="63" opacity=".17" />
+          <circle cx="322" cy="70" r="45" opacity=".35" />
+        </g>
+        <circle cx="322" cy="70" r="31" fill="#ffcf91" />
+        <path fill="#6685a4" d="M0 122L124 73l33 4 54-23 18 4 31-13 12 1 20 10 15 5 15 12 29-11 15-3 24-14 21-5 19-11v100H0Z" />
+        <path fill="#42678c" d="M0 126l123-40 27 5 56-25 13 3 27-14 15-2 36 21 27 12 32-16 30-7 22-15 22-2v83H0Z" />
+        <path fill="#284e74" d="M0 120l116-30 47 4 57-17 32-2 30 9 23 12 36-9 35-19 23 3 31-16v74H0Z" />
+        <path fill="#16395d" d="M0 123l139-15 24-8 17-2 25-10 26 4 10-3 40 16 27 3 42-11 34-16 46-11v59H0Z" />
+        <g fill="#0c2746">
+          <path d="M0 128l188-15 36-5 48 4 28 8 42-9 28-3 60-16v37H0Z" />
+          <path d="M375 110V84q-11 0-11-9V64a2 2 0 0 1 4 0v10q0 5 7 5V54a3 3 0 0 1 6 0v32q7 0 7-6V70a2 2 0 0 1 4 0v11q0 10-11 10v19ZM344 115V99q-6 0-6-5v-6q1-2 2 0v5q0 3 4 3V82q2-4 3 0v18q4 0 4-3v-5q1-2 2 0v6q0 5-6 5v12Z" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+function NumberField({ label, value, onChange, helper, error, integer = false, path = '' }) {
+  const percent = /\.(ownershipPercent|planInterestRate|trusteePercent)$/.test(path);
+  const monthly = /^(currentMonthlyIncome|netMonthlyIncome|budget\.)|\.(monthlyPayment|monthlyMortgagePayment|defaultedMonthlyPayment)$/.test(path);
+  const unit = percent ? '%' : monthly ? '/ month' : path === 'householdSize' ? (Number(value) === 1 ? 'person' : 'people') : '';
+  return (
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <span className={styles.inputBox} data-invalid={!!error}>
+        {!integer && !percent && <span aria-hidden="true">$</span>}
+        <input value={displayNumber(value)} onChange={(e) => onChange(e.target.value.replace(/,/g, '').trim())}
+          type="text" inputMode={integer ? 'numeric' : 'decimal'} aria-invalid={!!error} />
+        {unit && <span aria-hidden="true">{unit}</span>}
+      </span>
+      {helper && <span className={styles.hint}>{helper}</span>}
+      {error && <span className={styles.error}>{error}</span>}
     </label>
   );
 }
 
-function SelectField({ label, value, onChange, options, helper }) {
+function SelectField({ label, value, onChange, options, helper, path }) {
+  if (options.length === 2 && Array.isArray(options[0])) {
+    return (
+      <fieldset className={styles.field}>
+        <legend className={styles.label}>{label}</legend>
+        <div className={path === 'filingType' ? styles.filingChoices : styles.choices}>
+          {options.map(([key, name]) => (
+            <label className={styles.choice} key={key} data-selected={value === key}>
+              <input type="radio" name={path} value={key} checked={value === key} onChange={() => onChange(key)} />
+              {name}
+            </label>
+          ))}
+        </div>
+        {helper && <span className={styles.hint}>{helper}</span>}
+      </fieldset>
+    );
+  }
   return (
-    <label style={{ display: 'block', marginBottom: 12 }}>
-      <div style={labelStyle}>{label}</div>
-      <select value={value} onChange={(e) => onChange(e.target.value)} style={fieldStyle}>
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((option) => {
           const [key, name] = Array.isArray(option) ? option : [option, option];
           return <option key={key} value={key}>{name}</option>;
         })}
       </select>
-      {helper && <div style={hintStyle}>{helper}</div>}
+      {helper && <span className={styles.hint}>{helper}</span>}
     </label>
   );
 }
 
 function DateField({ label, value, onChange, min, max, helper }) {
   return (
-    <label style={{ display: 'block', marginBottom: 12 }}>
-      <div style={labelStyle}>{label}</div>
-      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} min={min} max={max} style={fieldStyle} />
-      {helper && <div style={hintStyle}>{helper}</div>}
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} min={min} max={max} />
+      {helper && <span className={styles.hint}>{helper}</span>}
     </label>
   );
 }
 
-function StepProgress({ step }) {
+function StepProgress({ step, goBackTo }) {
   return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ fontWeight: 700, color: '#1d3c56', marginBottom: 6 }}>Step {step + 1} of {STEP_TITLES.length}: {STEP_TITLES[step]}</div>
-      <progress aria-label="Calculator progress" value={step + 1} max={STEP_TITLES.length} style={{ width: '100%', height: 10, accentColor: '#2c5f90' }} />
+    <nav className={styles.rail} aria-label="Calculator steps">
+      <div className={styles.sticky}>
+        <div className={styles.progressText} aria-live="polite">
+          <strong>Step {step + 1} of {STEP_TITLES.length}</strong>
+          <span>{STEP_TITLES[step]}</span>
+        </div>
+        <progress aria-label="Calculator progress" value={step + 1} max={STEP_TITLES.length} />
+        <ol>
+          {STEP_TITLES.map((title, i) => (
+            <li key={title} className={i === step ? styles.active : i < step ? styles.done : undefined} aria-current={i === step ? 'step' : undefined}>
+              {i < step ? (
+                <button type="button" onClick={() => goBackTo(i)} aria-label={`Edit step ${i + 1}, ${title}`}>
+                  <span aria-hidden="true">✓</span>{title}
+                </button>
+              ) : <div><span aria-hidden="true">{i + 1}</span>{title}</div>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </nav>
+  );
+}
+
+function PaymentBreakdown({ totals, drivers, months }) {
+  // Only include distributions in the minimum. Asset equity and the liquidation
+  // test are inputs to the unsecured distribution, not additional distributions.
+  const parts = [
+    ['Mortgage payments and arrears', (drivers.homeConduitMonthly + drivers.otherConduitMonthly) * months + drivers.homeArrearsToCure + drivers.otherRealEstateArrears, '#1c609d'],
+    ['Vehicle loans and arrears', drivers.vehicleSecuredTreatment + drivers.vehicleArrearsToCure, '#138687'],
+    ['Priority, secured and unclassified taxes', drivers.priorityTaxDebt + drivers.securedTaxDebt + drivers.uncertainTaxDebt, '#507ac4'],
+    ['Other priority debt and support arrears', drivers.otherPriorityDebt + drivers.domesticSupportArrears, '#765da8'],
+    ['General unsecured claims', totals.minimumScenarioUnsecuredPaid, '#449cbb'],
+    ['Attorney fees', drivers.unpaidAttorneyFees, '#d69246'],
+    ['Trustee fee', drivers.trusteeAddedAmount, '#8396ac'],
+  ].filter(([, amount]) => amount > 0);
+  if (!parts.length) return null;
+  return (
+    <div className={styles.breakdown}>
+      <h4>Where your minimum payment goes</h4>
+      <div className={styles.bar} aria-hidden="true">
+        {parts.map(([label, amount, color]) => <span key={label} style={{ flexGrow: amount / totals.grossPlanBase, backgroundColor: color }} />)}
+      </div>
+      <dl>
+        {parts.map(([label, amount, color]) => (
+          <div key={label}><dt><i aria-hidden="true" style={{ backgroundColor: color }} />{label}</dt><dd>{currency(amount / months)}</dd></div>
+        ))}
+      </dl>
+      <small>Monthly averages. Rounding may cause a difference of a few cents.</small>
     </div>
   );
 }
@@ -109,15 +199,27 @@ function Results({ estimate, data, resultRef }) {
     ['Minimum estimated trustee payment at 60 months', `${currency(totals.estimatedMonthlyAt60)}${planTerm.commitmentMonths === 36 ? ' (extension subject to court approval for cause)' : ''}`],
   ];
   return (
-    <div ref={resultRef} style={{ marginTop: 16, borderTop: '2px solid #d8e5f3', paddingTop: 14 }}>
-      <h3 style={{ marginTop: 0, color: '#11385d' }}>Educational estimate results</h3>
-      <p><strong>Estimated trustee payment:</strong> {currency(totals.requiredFeasiblePayment)} per month
-        {isAffordable && totals.probableUserPayment > totals.requiredFeasiblePayment ? ` to ${currency(totals.probableUserPayment)} under the entered budget` : ''}.</p>
-      <p style={calloutStyle}><strong>Budget feasibility:</strong> {feasibility.message}</p>
-      <dl style={{ margin: 0 }}>
-        {rows.map(([label, value]) => <div key={label} style={{ borderBottom: '1px solid #e1e8ef', padding: '7px 0' }}><dt style={{ fontWeight: 600 }}>{label}</dt><dd style={{ margin: 0 }}>{value}</dd></div>)}
+    <div ref={resultRef} className={styles.results}>
+      <div className={styles.amount}>
+        <div>Estimated minimum plan payment</div>
+        <strong>{currency(totals.requiredFeasiblePayment)}</strong> <span>/ month</span>
+        {isAffordable && totals.probableUserPayment > totals.requiredFeasiblePayment &&
+          <p>Under your entered budget, payments could reach {currency(totals.probableUserPayment)} per month.</p>}
+      </div>
+      <dl className={styles.metrics}>
+        <div><dt>Estimated plan length</dt><dd>{planTerm.planLengthMonths} months</dd></div>
+        <div><dt>Monthly cash after direct expenses</dt><dd>{currency(totals.netIncomeAfterScheduleJ)}</dd></div>
       </dl>
-      <h4 style={{ color: '#11385d' }}>Major payment drivers over the plan term</h4>
+      <div className={styles.status} data-outcome={feasibility.outcome}>
+        <strong>{!isAffordable ? `Monthly shortfall of ${currency(feasibility.shortfall)}` : feasibility.outcome === 'borderline' ? 'Tight budget' : 'Within your budget'}</strong>
+        {feasibility.message}
+      </div>
+      <PaymentBreakdown totals={totals} drivers={drivers} months={planTerm.planLengthMonths} />
+      <h4>Plan and budget details</h4>
+      <dl className={styles.detailRows}>
+        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <h4>Major payment drivers over the plan term</h4>
       <ul style={{ paddingLeft: '1.2rem' }}>
         <li>Mortgage arrears to cure: {currency(drivers.homeArrearsToCure + drivers.otherRealEstateArrears)}</li>
         <li>Ongoing mortgage payments through the trustee: {currency((drivers.homeConduitMonthly + drivers.otherConduitMonthly) * planTerm.planLengthMonths)}</li>
@@ -131,7 +233,7 @@ function Results({ estimate, data, resultRef }) {
         <li>Estimated liquidation-test distribution to general unsecured creditors: {currency(drivers.bestInterestFloor)}</li>
         <li>Estimated trustee fee reserve: {currency(drivers.trusteeAddedAmount)}</li>
       </ul>
-      <h4 style={{ color: '#11385d' }}>General unsecured debt estimate</h4>
+      <h4>General unsecured debt estimate</h4>
       <ul style={{ paddingLeft: '1.2rem' }}>
         <li>General unsecured claims modeled, including estimated vehicle deficiencies and nonpriority tax claims: {currency(totals.totalGeneralUnsecuredDebt)}</li>
         <li>Estimated unsecured distribution at the minimum payment: {currency(totals.minimumScenarioUnsecuredPaid)}</li>
@@ -142,7 +244,7 @@ function Results({ estimate, data, resultRef }) {
         </>}
       </ul>
       <p>Unpaid balances are not necessarily dischargeable. The calculator does not decide which debts qualify for discharge.</p>
-      <div style={{ background: '#fff8e8', border: '1px solid #f2dc9d', borderRadius: 8, padding: 10, color: '#5f4a14' }}>
+      <div className={styles.assumptions}>
         <strong>Important assumptions:</strong>
         <ul style={{ margin: '8px 0 0', paddingLeft: '1.2rem' }}>
           {uncertaintyFlags.map((note) => <li key={note}>{note}</li>)}
@@ -150,13 +252,13 @@ function Results({ estimate, data, resultRef }) {
         </ul>
       </div>
       <p style={{ fontSize: 13 }}>
-        References: <a style={inlineLink} href={planTerm.source} target="_blank" rel="noreferrer">U.S. Trustee median income</a>
-        {' · '}<a style={inlineLink} href="https://uscode.house.gov/us/usc/t11/s1325/" target="_blank" rel="noreferrer">11 U.S.C. § 1325</a>
-        {' · '}<a style={inlineLink} href="https://uscode.house.gov/us/usc/t11/s1322/" target="_blank" rel="noreferrer">11 U.S.C. § 1322</a>
-        {' · '}<a style={inlineLink} href="https://uscode.house.gov/us/usc/t28/s586/" target="_blank" rel="noreferrer">28 U.S.C. § 586</a>
-        {data.state === 'Arizona' && <>{' · '}<a style={inlineLink} href="https://www.azb.uscourts.gov/rule-2084-4" target="_blank" rel="noreferrer">Arizona LBR 2084-4</a></>}
+        References: <a href={planTerm.source} target="_blank" rel="noreferrer">U.S. Trustee median income</a>
+        {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1325/" target="_blank" rel="noreferrer">11 U.S.C. § 1325</a>
+        {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1322/" target="_blank" rel="noreferrer">11 U.S.C. § 1322</a>
+        {' · '}<a href="https://uscode.house.gov/us/usc/t28/s586/" target="_blank" rel="noreferrer">28 U.S.C. § 586</a>
+        {data.state === 'Arizona' && <>{' · '}<a href="https://www.azb.uscourts.gov/rule-2084-4" target="_blank" rel="noreferrer">Arizona LBR 2084-4</a></>}
       </p>
-      <p style={{ ...calloutStyle, background: '#f8f8f8' }}>This calculator provides an educational estimate only. It is not legal advice. Actual plan payments depend on your full financial picture, local court practice, trustee requirements, claims filed and other case-specific factors.</p>
+      <p className={styles.callout}>This calculator provides an educational estimate only. It is not legal advice. Actual plan payments depend on your full financial picture, local court practice, trustee requirements, claims filed and other case-specific factors.</p>
     </div>
   );
 }
@@ -166,6 +268,17 @@ export default function Chapter13PlanPaymentEstimator() {
   const [form, setForm] = useState(() => createInitialChapter13Form());
   const [errors, setErrors] = useState({});
   const resultRef = useRef(null);
+  const layoutRef = useRef(null);
+  const headingRef = useRef(null);
+  const lastStep = useRef(step);
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    headingRef.current?.focus({ preventScroll: true });
+    if (layoutRef.current?.getBoundingClientRect().top < 70) {
+      layoutRef.current.scrollIntoView({ block: 'start' });
+    }
+  }, [step]);
   useEffect(() => {
     setForm((previous) => previous.filingDate ? previous : { ...previous, filingDate: localDate() });
   }, []);
@@ -214,15 +327,15 @@ export default function Chapter13PlanPaymentEstimator() {
   function errorKey(path) {
     return path.replace(/^otherRealEstate\.properties\./, 'property.').replace(/^vehicles\.items\./, 'vehicle.').replace(/^taxes\.items\./, 'tax.');
   }
-  const number = (path, label, helper, integer = false) => <NumberField key={path} label={label} helper={helper}
+  const number = (path, label, helper, integer = false) => <NumberField key={path} path={path} label={label} helper={helper}
     value={getPath(form, path)} onChange={(v) => update(path, v)} error={errors[errorKey(path)]} integer={integer} />;
-  const select = (path, label, options, helper) => <SelectField key={path} label={label} helper={helper} options={options}
+  const select = (path, label, options, helper) => <SelectField key={path} path={path} label={label} helper={helper} options={options}
     value={getPath(form, path)} onChange={(v) => update(path, v)} />;
   const yn = (path, label, helper) => select(path, label, [['no', 'No'], ['yes', 'Yes']], helper);
-  const date = (path, label, helper, min, max) => <DateField key={path} label={label} helper={helper} min={min} max={max}
+  const date = (path, label, helper, min, max) => <DateField key={path} path={path} label={label} helper={helper} min={min} max={max}
     value={getPath(form, path)} onChange={(v) => update(path, v)} />;
-  const add = (path, factory, title) => <button type="button" style={secondaryButton} onClick={() => rowUpdate(path, -1, factory)}>{title}</button>;
-  const remove = (path, index, title) => <button type="button" style={secondaryButton} onClick={() => rowUpdate(path, index, null, true)}>{title}</button>;
+  const add = (path, factory, title) => <button type="button" className={styles.secondary} onClick={() => rowUpdate(path, -1, factory)}>{title}</button>;
+  const remove = (path, index, title) => <button type="button" className={styles.secondary} onClick={() => rowUpdate(path, index, null, true)}>{title}</button>;
 
   function assetFields(path, valueField, valueLabel) {
     return <>
@@ -234,8 +347,8 @@ export default function Chapter13PlanPaymentEstimator() {
   }
 
   const exemptionHelp = form.state === 'Arizona'
-    ? <p style={hintStyle}>Arizona exemption references: <a style={inlineLink} href="https://www.azleg.gov/ars/33/01101.htm" target="_blank" rel="noreferrer">homestead (A.R.S. § 33-1101)</a> and <a style={inlineLink} href="https://www.azleg.gov/ars/33/01125.htm" target="_blank" rel="noreferrer">vehicle (A.R.S. § 33-1125)</a>. See our <a style={inlineLink} href="/arizona-bankruptcy-exemptions">Arizona bankruptcy exemptions guide</a>. Amounts adjust annually; federal limits, ownership and domicile can affect the amount you can claim.</p>
-    : <p style={hintStyle}>Exemptions depend on applicable state or federal law, domicile and ownership. Verify the protected amount for your filing date.</p>;
+    ? <p className={styles.hint}>Arizona exemption references: <a href="https://www.azleg.gov/ars/33/01101.htm" target="_blank" rel="noreferrer">homestead (A.R.S. § 33-1101)</a> and <a href="https://www.azleg.gov/ars/33/01125.htm" target="_blank" rel="noreferrer">vehicle (A.R.S. § 33-1125)</a>. See our <a href="/arizona-bankruptcy-exemptions">Arizona bankruptcy exemptions guide</a>. Amounts adjust annually; federal limits, ownership and domicile can affect the amount you can claim.</p>
+    : <p className={styles.hint}>Exemptions depend on applicable state or federal law, domicile and ownership. Verify the protected amount for your filing date.</p>;
 
   function arrearsFields(path, multiple, chooseCure = true) {
     const row = getPath(form, path);
@@ -254,20 +367,22 @@ export default function Chapter13PlanPaymentEstimator() {
     const requiredConduit = azDefault && !yes(h.courtApprovedDirect);
     switch (step) {
       case 0: return <>
-        {select('state', 'What state do you live in?', MEDIAN_STATES)}
-        {date('filingDate', 'Expected bankruptcy filing date', 'The calculator uses the median income table effective on this date.', SUPPORTED_FROM)}
+        <div className={styles.pair}>
+          {select('state', 'What state do you live in?', MEDIAN_STATES)}
+          {date('filingDate', 'Expected bankruptcy filing date', 'The calculator uses the median income table effective on this date.', SUPPORTED_FROM)}
+        </div>
         {select('filingType', 'Will your spouse be filing bankruptcy with you?', [['individual', 'No, I am filing on my own'], ['joint', 'Yes, we are filing together']])}
         {number('householdSize', 'How many people are in your household?', 'Include yourself, your spouse if they live with you (even if they are not filing), and your dependents.', true)}
       </>;
       case 1: return <>
         {number('currentMonthlyIncome', 'Average gross monthly income (before taxes and deductions)', <>
           Use the average of all qualifying income for the six full months before filing. {getIncomeLookbackPeriod(form.filingDate.slice(0, 7)) && <>({getIncomeLookbackPeriod(form.filingDate.slice(0, 7))}). </>}
-          {form.filingType === 'joint' ? 'Combine both spouses’ income.' : 'Include your spouse’s income if applicable, even if they are not filing.'} Exclude Social Security benefits. See <a style={inlineLink} href="https://www.uscourts.gov/forms-rules/forms/chapter-13-statement-your-current-monthly-income-and-calculation-commitment-period-0" target="_blank" rel="noreferrer">other income exclusions</a> (Form 122C-1).
+          {form.filingType === 'joint' ? 'Combine both spouses’ income.' : 'Include your spouse’s income if applicable, even if they are not filing.'} Exclude Social Security benefits. See <a href="https://www.uscourts.gov/forms-rules/forms/chapter-13-statement-your-current-monthly-income-and-calculation-commitment-period-0" target="_blank" rel="noreferrer">other income exclusions</a> (Form 122C-1).
         </>)}
         {number('netMonthlyIncome', 'Current monthly take-home income (after deductions)', form.filingType === 'joint'
           ? 'Combine what you and your spouse currently receive each month after taxes and payroll deductions. Include other regular income available for household expenses.'
           : 'Enter your current income after taxes and payroll deductions, including your spouse’s income and other regular income available to the household.')}
-        {term.commitmentMonths && <div style={calloutStyle}>Estimated plan length based on your income and household size: <strong>{term.commitmentMonths} months ({term.commitmentMonths / 12} years)</strong>.</div>}
+        {term.commitmentMonths && <div className={styles.term} aria-live="polite">Estimated plan length based on your income and household size<strong>{term.commitmentMonths} months <span>({term.commitmentMonths / 12} years)</span></strong></div>}
       </>;
       case 2: return <>
         {yn('primaryResidence.ownsHome', 'Do you own a primary residence?')}
@@ -284,7 +399,7 @@ export default function Chapter13PlanPaymentEstimator() {
               {number('primaryResidence.monthlyMortgagePayment', 'Total regular monthly mortgage payments (including escrow)')}
               {yn('primaryResidence.behind', 'Are you behind on any mortgage payments?')}
               {azDefault && yn('primaryResidence.courtApprovedDirect', 'Has the bankruptcy court authorized you to pay the defaulted mortgage directly?', 'Arizona Local Bankruptcy Rule 2084-4 generally requires ongoing defaulted principal-residence mortgage payments through the trustee unless the court authorizes direct payment.')}
-              {requiredConduit ? <div style={calloutStyle}>The calculator includes ongoing payments on the defaulted mortgage in the plan with a 10% conduit fee reserve, as well as the cure amount.</div>
+              {requiredConduit ? <div className={styles.callout}>The calculator includes ongoing payments on the defaulted mortgage in the plan with a 10% conduit fee reserve, as well as the cure amount.</div>
                 : !azDefault && yn('primaryResidence.payThroughPlan', 'Will ongoing mortgage payments be paid through the trustee?', 'If you are unsure, ask about your district’s conduit payment rules.')}
               {yes(h.behind) && <>
                 {requiredConduit && h.mortgageCount === '2' && number('primaryResidence.defaultedMonthlyPayment', 'Combined regular payment on the mortgage(s) in default', 'Enter only the delinquent loan payments; other mortgage payments remain direct.')}
@@ -300,7 +415,7 @@ export default function Chapter13PlanPaymentEstimator() {
           {exemptionHelp}
           {form.otherRealEstate.properties.map((p, i) => {
             const path = `otherRealEstate.properties.${i}`;
-            return <div key={i} style={panelStyle}>
+            return <div key={i} className={styles.panel}>
               <h4>Property {i + 1}</h4>
               {assetFields(path, 'value', 'Property value')}
               {yn(`${path}.keepProperty`, 'Do you intend to keep this property?')}
@@ -328,7 +443,7 @@ export default function Chapter13PlanPaymentEstimator() {
         {form.vehicles.items.length > 0 && exemptionHelp}
         {form.vehicles.items.map((v, i) => {
           const path = `vehicles.items.${i}`;
-          return <div key={i} style={panelStyle}>
+          return <div key={i} className={styles.panel}>
             <h4>Vehicle {i + 1}</h4>
             {assetFields(path, 'value', 'Current vehicle value')}
             {yn(`${path}.hasLoan`, 'Is there an outstanding vehicle loan?')}
@@ -342,7 +457,7 @@ export default function Chapter13PlanPaymentEstimator() {
                   {v.purchaseMoneyPersonalUse === 'yes' && date(`${path}.debtDate`, 'Date the loan debt was incurred', 'Leave blank if unknown; the full balance will be used.', undefined, form.filingDate)}
                   {v.purchaseMoneyPersonalUse === 'no' && yn(`${path}.cramdownConfirmed`, 'Has an attorney confirmed the balance can be reduced to the vehicle value?')}
                   {number(`${path}.planInterestRate`, 'Estimated annual interest rate to be paid through the plan (%)', 'This may differ from your contract rate. Enter the proposed plan rate; 0 only if that treatment is appropriate.')}
-                  <p style={hintStyle}>The total loan balance already includes arrears, so they are not added a second time. The estimate assumes level amortization over the plan term.</p>
+                  <p className={styles.hint}>The total loan balance already includes arrears, so they are not added a second time. The estimate assumes level amortization over the plan term.</p>
                 </> : <>
                   {number(`${path}.monthlyPayment`, 'Ongoing monthly vehicle payment made directly to the lender')}
                   {yn(`${path}.behind`, 'Are you behind on payments?')}
@@ -356,10 +471,10 @@ export default function Chapter13PlanPaymentEstimator() {
       case 5: return <>
         {yn('taxes.owesTaxes', 'Do you owe taxes?')}
         {yes(form.taxes.owesTaxes) && <>
-          <p style={hintStyle}>Tax priority and discharge are different questions. Recent income-tax claims, some payroll taxes, secured tax liens and older taxes may have different treatment. Confirm the classification with your attorney; choose Not sure if you do not know. The estimator reserves uncertain taxes at their full balance.</p>
+          <p className={styles.hint}>Tax priority and discharge are different questions. Recent income-tax claims, some payroll taxes, secured tax liens and older taxes may have different treatment. Confirm the classification with your attorney; choose Not sure if you do not know. The estimator reserves uncertain taxes at their full balance.</p>
           {form.taxes.items.map((t, i) => {
             const path = `taxes.items.${i}`;
-            return <div key={i} style={panelStyle}>
+            return <div key={i} className={styles.panel}>
               <h4>Tax debt {i + 1}</h4>
               {number(`${path}.amount`, 'Estimated allowed tax claim balance')}
               {select(`${path}.taxType`, 'What type of tax is it?', TAX_TYPE_OPTIONS)}
@@ -368,7 +483,7 @@ export default function Chapter13PlanPaymentEstimator() {
             </div>;
           })}
           {add('taxes.items', newTax, '+ Add tax debt')}
-          <p style={hintStyle}>See <a style={inlineLink} href="https://uscode.house.gov/us/usc/t11/s507/" target="_blank" rel="noreferrer">11 U.S.C. § 507(a)(8)</a> and <a style={inlineLink} href="https://uscode.house.gov/us/usc/t11/s1328/" target="_blank" rel="noreferrer">11 U.S.C. § 1328</a>.</p>
+          <p className={styles.hint}>See <a href="https://uscode.house.gov/us/usc/t11/s507/" target="_blank" rel="noreferrer">11 U.S.C. § 507(a)(8)</a> and <a href="https://uscode.house.gov/us/usc/t11/s1328/" target="_blank" rel="noreferrer">11 U.S.C. § 1328</a>.</p>
         </>}
         {yn('domesticSupport.owesSupportArrears', 'Do you owe past-due child support or spousal support?')}
         {yes(form.domesticSupport.owesSupportArrears) && number('domesticSupport.arrearageAmount', 'Past-due support amount')}
@@ -377,7 +492,7 @@ export default function Chapter13PlanPaymentEstimator() {
         {number('taxes.unsecuredNonpriorityDebtAmount', 'Other general unsecured debt (credit cards, personal loans, medical bills, etc.)', 'Exclude taxes, support, and vehicle deficiencies entered above. Include any other known unsecured deficiencies from surrendered collateral. Enter 0 if none.')}
       </>;
       case 6: return <>
-        <div style={calloutStyle}>Nonexempt equity is the value of property not protected after liens and bankruptcy exemptions. Do not count homes or vehicles already entered in this calculator a second time.</div>
+        <div className={styles.callout}>Nonexempt equity is the value of property not protected after liens and bankruptcy exemptions. Do not count homes or vehicles already entered in this calculator a second time.</div>
         {yn('otherAssets.hasNonExemptAssets', 'Do you have other nonexempt assets?')}
         {yes(form.otherAssets.hasNonExemptAssets) && number('otherAssets.nonExemptAssetValue', 'Total nonexempt value of other assets')}
         {number('otherAssets.liquidationCosts', 'Estimated Chapter 7 liquidation costs (optional)', 'If known, enter anticipated sale costs and Chapter 7 administrative expenses. Leave blank to assume zero; priority debts entered earlier are accounted for separately. Do not deduct the same costs twice.')}
@@ -391,19 +506,19 @@ export default function Chapter13PlanPaymentEstimator() {
       case 8: {
         const real = getRealEstateTreatment(form);
         return <>
-          <div style={calloutStyle}>Estimate your current monthly living expenses. Mortgage and direct vehicle payments you entered earlier are added automatically when applicable. Do not enter those payments again, and do not include obligations already being paid through the plan.
+          <div className={styles.callout}>Estimate your current monthly living expenses. Mortgage and direct vehicle payments you entered earlier are added automatically when applicable. Do not enter those payments again, and do not include obligations already being paid through the plan.
             {real.directMortgageMonthly > 0 && <p style={{ margin: '6px 0 0' }}>Direct mortgage payments already entered: {currency(real.directMortgageMonthly)} per month.</p>}
           </div>
           {SCHEDULE_J_FIELDS.map(([key, label]) => number(`budget.${key}`, label))}
-          <label style={{ display: 'block', margin: '12px 0', color: '#1d3c56' }}><input type="checkbox" checked={form.budgetConfirmed} onChange={(e) => update('budgetConfirmed', e.target.checked)} /> I entered my monthly budget and understand blank expense fields are treated as zero.</label>
+          <label className={styles.check}><input type="checkbox" checked={form.budgetConfirmed} onChange={(e) => update('budgetConfirmed', e.target.checked)} /> I entered my monthly budget and understand blank expense fields are treated as zero.</label>
           {number('budget.projectedUnsecuredMonthly', 'Projected monthly distribution required for general unsecured creditors (if known)', 'Enter an attorney-calculated projected disposable-income amount for general unsecured claims, if available. Leave blank if unknown. This is not necessarily your Schedule J cash surplus or the full trustee payment.')}
         </>;
       }
       case 9: return estimate ? <>
         <Results estimate={estimate} data={form} resultRef={resultRef} />
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-          <button style={secondaryButton} type="button" onClick={printResults}>Print Results</button>
-          <button style={primaryButton} type="button" onClick={printResults}>Generate PDF / Print</button>
+        <div className={styles.printActions}>
+          <button className={styles.secondary} type="button" onClick={printResults}>Print Results</button>
+          <button className={styles.primary} type="button" onClick={printResults}>Generate PDF / Print</button>
         </div>
       </> : <p role="alert">An estimate cannot be generated until the required information is complete. Go back and check your entries.</p>;
       default: return null;
@@ -415,7 +530,7 @@ export default function Chapter13PlanPaymentEstimator() {
     const popup = window.open('', '_blank', 'width=900,height=700');
     if (!popup) { window.print(); return; }
     popup.opener = null;
-    popup.document.write('<!doctype html><html><head><title>Yontz Law Chapter 13 Calculator Results</title><style>body{font-family:Arial,sans-serif;padding:24px;line-height:1.45;color:#24384a}h1{font-size:22px}h2,h3,h4{break-after:avoid}dt,dd{break-inside:avoid}</style></head><body><h1>Yontz Law, PLLC. | Chapter 13 Plan Payment Calculator</h1>');
+    popup.document.write('<!doctype html><html><head><title>Yontz Law Chapter 13 Calculator Results</title><style>body{font:13px/1.45 Arial,sans-serif;color:#24384a}h1{font-size:20px}h2,h3,h4,strong{break-after:avoid}dt{font-weight:600}dl>div,li{break-inside:avoid}dl>div{padding:5px 0;border-bottom:1px solid #ddd}dd{margin:0}a{color:inherit}small{color:#456}p,li,dl{font-size:12px}body>div>div:first-child>strong{font-size:24px}</style></head><body><h1>Yontz Law, PLLC. | Chapter 13 Plan Payment Calculator</h1>');
     // Copy the very same rendered results, so the print/PDF cannot drift from
     // the screen calculation or use stale labels. No form data is transmitted.
     popup.document.write(resultRef.current.outerHTML);
@@ -439,23 +554,32 @@ export default function Chapter13PlanPaymentEstimator() {
   }
 
   return (
-    <section style={{ maxWidth: 880, margin: '2rem auto', border: '2px solid #2c5f90', borderRadius: 14, padding: 22, boxShadow: '0 14px 34px rgba(15, 40, 70, 0.18)', background: '#fff' }}>
-      <h2 style={{ margin: '0 0 8px', color: '#11385d' }}>Chapter 13 Plan Payment Calculator | Yontz Law, PLLC.</h2>
-      <p style={{ marginTop: 0, color: '#304b62' }}>Please enter your information below and press continue.</p>
-      {standards && <p style={{ marginTop: 0, color: '#304b62', fontSize: 13 }}>Median-income reference date: <a href={standards.source} target="_blank" rel="noreferrer" style={inlineLink}>{standards.period.medianEffective}</a>.</p>}
-      <StepProgress step={step} />
-      {renderStep()}
-      {Object.keys(errors).length > 0 && <div role="alert" style={{ ...calloutStyle, borderColor: '#e6adad', background: '#fff5f5', color: '#9b2017', marginTop: 12 }}>
-        <strong>Please check your answers:</strong>
-        <ul style={{ margin: '5px 0 0', paddingLeft: '1.2rem' }}>{[...new Set(Object.values(errors))].map((error) => <li key={error}>{error}</li>)}</ul>
-      </div>}
-      <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-        {step > 0 && <button type="button" onClick={() => { setErrors({}); setStep((previous) => previous - 1); }} style={secondaryButton}>Back</button>}
-        {step < STEP_TITLES.length - 1
-          ? <button type="button" onClick={continueStep} style={primaryButton}>Continue</button>
-          : <button type="button" onClick={() => { setForm(createInitialChapter13Form(localDate())); setErrors({}); setStep(0); }} style={secondaryButton}>Start over</button>}
+    <section className={styles.calculator} aria-label="Chapter 13 Plan Payment Calculator">
+      <CalculatorHeader />
+      <div className={styles.layout} ref={layoutRef}>
+        <StepProgress step={step} goBackTo={(index) => { setErrors({}); setStep(index); }} />
+        <div className={styles.main}>
+          <div className={styles.body}>
+            <h3 tabIndex={-1} ref={headingRef}>{STEP_HEADINGS[step]}</h3>
+            {step === 1 && <p className={styles.intro}>Your income helps us estimate your plan length and monthly payment.</p>}
+            {renderStep()}
+            {Object.keys(errors).length > 0 && <div role="alert" className={styles.alert}>
+              <strong>Please check your answers:</strong>
+              <ul>{[...new Set(Object.values(errors))].map((error) => <li key={error}>{error}</li>)}</ul>
+            </div>}
+          </div>
+          <div className={styles.navigation}>
+            {step > 0 && <button type="button" onClick={() => { setErrors({}); setStep((previous) => previous - 1); }} className={styles.back}>Back</button>}
+            {step < STEP_TITLES.length - 1
+              ? <button type="button" onClick={continueStep} className={styles.next}>Continue</button>
+              : <button type="button" onClick={() => { setForm(createInitialChapter13Form(localDate())); setErrors({}); setStep(0); }} className={styles.secondary}>Start over</button>}
+          </div>
+        </div>
       </div>
-      <div style={{ marginTop: 12, fontSize: 12, color: '#546a80' }}>The Chapter 13 plan payment calculator is for educational use only. It is not legal advice.</div>
+      <div className={styles.footer}>
+        <span>Educational estimate only. Not legal advice.</span>
+        {standards && <span>Median income data: <a href={standards.source} target="_blank" rel="noreferrer">{standards.period.medianEffective}</a></span>}
+      </div>
     </section>
   );
 }
