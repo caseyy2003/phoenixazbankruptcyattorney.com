@@ -6,6 +6,9 @@ const test = require('node:test');
 const root = path.join(__dirname, '..');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-test', name + '.json'), 'utf8'));
 const context = { oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
+test.before(async () => {
+  Object.assign(context, await import('../lib/chapter13/homestead.mjs'));
+});
 const files = ['means-test/tablePeriods', 'means-test/medianRepository', 'chapter13/estimatorSchema', 'chapter13/calculations', 'chapter13/validation'];
 const source = files.map(name => fs.readFileSync(path.join(root, 'lib', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
 const h = vm.runInNewContext(source + '\n({ getMedianForState, MEDIAN_STATES, createInitialChapter13Form, updateFilingHousehold, newVehicle, newProperty, newTax, determinePlanTerm, grossUpForTrustee, vehicleDaysSinceDebt, estimateVehicleSecuredTreatment, calculateChapter13Estimate, calculateNonExemptEquity, validateChapter13Step, validateChapter13Form, amortizedMonthlyPayment })', context);
@@ -100,7 +103,7 @@ test('Arizona defaulted mortgage includes ongoing conduit and cure, direct excep
   const f = form();
   f.currentMonthlyIncome = '6500'; f.netMonthlyIncome = '4000';
   f.attorneyAndTrustee.trusteePercent = '10';
-  f.primaryResidence = { ...f.primaryResidence, ownsHome: 'yes', hasMortgage: 'yes', homeValue: '250000', mortgage1Owed: '200000', exemptAmount: '50000',
+  f.primaryResidence = { ...f.primaryResidence, ownsHome: 'yes', exemptionMode: 'manual', hasMortgage: 'yes', homeValue: '250000', mortgage1Owed: '200000', exemptAmount: '50000',
     keepHome: 'yes', monthlyMortgagePayment: '1800', behind: 'yes', arrearsAmount: '10800', cureArrearsThroughPlan: 'no' };
   f.budget.housingExpense = '0'; // loan is not double-counted
   let e = result(f);
@@ -126,7 +129,7 @@ test('Arizona defaulted mortgage includes ongoing conduit and cure, direct excep
 
 test('only the defaulted mortgage is conduit for a two-mortgage Arizona case', () => {
   const f = form();
-  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'yes', keepHome: 'yes', mortgageCount: '2', monthlyMortgagePayment: '2400',
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', exemptionMode: 'manual', hasMortgage: 'yes', keepHome: 'yes', mortgageCount: '2', monthlyMortgagePayment: '2400',
     defaultedMonthlyPayment: '1800', mortgage1Owed: '100000', mortgage2Owed: '20000', homeValue: '125000', exemptAmount: '5000', behind: 'yes', arrearsAmount: '10000' });
   let e = result(f);
   assert.equal(e.drivers.homeConduitMonthly, 1800);
@@ -155,7 +158,7 @@ test('direct payments reduce budget, negative cash flow and shortfalls remain vi
 
 test('liquidation floor includes primary home, paid-off vehicles, ownership share and priority costs, capped at remaining unsecured debt', () => {
   const f = attachVehicle(form(), vehicle({ hasLoan: 'no', value: '25000', exemptAmount: '16500' }));
-  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'yes', homeValue: '700000', mortgage1Owed: '150000', exemptAmount: '437600', ownershipPercent: '100', monthlyMortgagePayment: '1500' });
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', exemptionMode: 'manual', hasMortgage: 'yes', homeValue: '700000', mortgage1Owed: '150000', exemptAmount: '437600', ownershipPercent: '100', monthlyMortgagePayment: '1500' });
   f.taxes.unsecuredNonpriorityDebtAmount = '100000';
   f.otherAssets.liquidationCosts = '5000';
   f.domesticSupport.owesSupportArrears = 'yes';
@@ -173,7 +176,7 @@ test('toggling hidden taxes, properties, mortgage loans and counts excludes prev
   const f = form();
   f.taxes.items = [{ ...h.newTax(), treatment: 'priority', amount: '10000' }];
   f.otherRealEstate.properties = [{ ...h.newProperty(), hasLoan: 'yes', value: '200000', loan1Owed: '100000', loan2Owed: '10000', exemptAmount: '0', monthlyPayment: '1000', behind: 'yes', arrearsAmount: '6000' }];
-  Object.assign(f.primaryResidence, { ownsHome: 'yes', hasMortgage: 'no', homeValue: '500000', exemptAmount: '437600', mortgage1Owed: '400000', behind: 'yes', arrearsAmount: '10000' });
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', exemptionMode: 'manual', hasMortgage: 'no', homeValue: '500000', exemptAmount: '437600', mortgage1Owed: '400000', behind: 'yes', arrearsAmount: '10000' });
   let e = result(f);
   assert.equal(e.drivers.priorityTaxDebt, 0);
   assert.equal(e.drivers.otherRealEstateArrears, 0);
@@ -291,4 +294,124 @@ test('individual filing may include a spouse and dependents; plan length uses en
   assert.equal(result(f).planTerm.planLengthMonths, 36);
   f.householdSize = '2';
   assert.equal(result(f).planTerm.planLengthMonths, 60);
+});
+
+function homeowner(state = 'Arizona', changes = {}, answers = {}) {
+  const f = form('2026-12-24');
+  f.state = state;
+  f.taxes.unsecuredNonpriorityDebtAmount = '700000';
+  Object.assign(f.primaryResidence, { ownsHome: 'yes', homeValue: '500000',
+    homestead: { domicile: 'yes', recent: 'no', ...answers }, ...changes });
+  return f;
+}
+test('ordinary Chapter 13 inputs for 50 states and DC match the standalone exemption calculation', async () => {
+  const { jurisdictions, estimateHomestead } = await import('../lib/exemptions/homestead.mjs');
+  for (const state of h.MEDIAN_STATES) {
+    const code = jurisdictions.find(j => j.name === state).code;
+    const answers = { land: 'yes', recorded: 'yes', priorDebt: 'no', specialReview: 'no', enhanced: 'no',
+      minor: 'no', married: 'no', federalElection: 'yes', county: code === 'NY' ? 'Kings' : 'Garfield', median: '445000' };
+    const f = homeowner(state, {}, answers);
+    const expected = estimateHomestead({ ...f.primaryResidence.homestead, state: code, primary: 'yes',
+      filingDate: f.filingDate, value: 500000, mortgage: 0, liens: 0, share: 100 });
+    assert.deepEqual(Object.keys(h.validateChapter13Step(2, f)), [], state);
+    const e = result(f);
+    assert.equal(e.drivers.homestead.covered, expected.covered, state);
+    assert.equal(e.drivers.homeNonExempt, expected.excess, state);
+    assert.equal(e.drivers.bestInterestFloor, expected.excess, state);
+    near(e.totals.requiredFeasiblePayment, expected.excess / 36 / .92);
+  }
+});
+
+test('automatic exemption uses both mortgages, cents and liens once, then costs, priorities and debt cap', () => {
+  const f = homeowner('Arizona', { homeValue: '750000.19', hasMortgage: 'yes', mortgageCount: '2',
+    mortgage1Owed: '200000.10', mortgage2Owed: '40000.08', otherLiens: '10000',
+    monthlyMortgagePayment: '1450', exemptAmount: '999999' });
+  f.otherAssets.liquidationCosts = '10000';
+  f.taxes.hasOtherPriorityDebts = 'yes';
+  f.taxes.otherPriorityDebtAmount = '10000';
+  const e = result(f);
+  assert.equal(e.drivers.homestead.equity.owned, 500000.01);
+  assert.equal(e.drivers.homestead.covered, 437600);
+  assert.equal(e.drivers.homeNonExempt, 62400.01);
+  near(e.drivers.bestInterestFloor, 42400.01);
+  near(e.totals.requiredFeasiblePayment, 52400.01 / .92 / 36);
+  near(e.totals.estimatedMonthlyAt60, 52400.01 / .92 / 60);
+  f.taxes.unsecuredNonpriorityDebtAmount = '12000';
+  assert.equal(result(f).drivers.bestInterestFloor, 12000);
+  f.primaryResidence.mortgageCount = '1';
+  assert.equal(result(f).drivers.homestead.equity.owned, 540000.09);
+  f.primaryResidence.hasMortgage = 'no';
+  assert.equal(result(f).drivers.homestead.equity.owned, 740000.19);
+  f.filingDate = '2027-01-01';
+  assert.equal(result(f).drivers.homestead.covered, 452500);
+});
+
+test('review and incomplete inputs cannot produce a payment, even if validation is bypassed', () => {
+  const blocked = (f) => {
+    assert.ok(h.validateChapter13Step(2, f)['primaryResidence.exemptAmount'], f.state);
+    assert.equal(result(f), null, f.state);
+  };
+  blocked(homeowner('Arizona', {}, { domicile: '' }));
+  blocked(homeowner('Arizona', {}, { domicile: 'unsure' }));
+  blocked(homeowner('Arizona', {}, { recent: 'yes' }));
+  blocked(homeowner('Arizona', { hasMortgage: 'yes', mortgage1Owed: '' }));
+  blocked(homeowner('California', {}, { median: '1,25' }));
+  blocked(homeowner('Washington', {}, { county: 'missing' }));
+  blocked(homeowner('Texas', {}, { land: 'no' }));
+  blocked(homeowner('New Jersey', {}, { federalElection: 'no' }));
+  blocked(homeowner('New Mexico', {}, { enhanced: 'unsure' }));
+  blocked({ ...homeowner('Washington', {}, { county: 'King' }), filingDate: '2027-01-01' });
+  const f = homeowner('Arizona', {}, { recent: 'unsure' });
+  f.primaryResidence.exemptionMode = 'manual';
+  for (const amount of ['', '500001', '-1', '125.999', '1e5']) {
+    f.primaryResidence.exemptAmount = amount;
+    blocked(f);
+  }
+  f.primaryResidence.exemptAmount = '412345.67';
+  assert.equal(result(f).drivers.homeNonExempt, 87654.33);
+  f.primaryResidence.exemptAmount = '0';
+  assert.equal(result(f).drivers.homeNonExempt, 500000);
+});
+
+test('joint interests, proration, uncapped and underwater homes', () => {
+  const f = homeowner('Arizona');
+  f.filingType = 'joint';
+  assert.equal(result(f).drivers.homeNonExempt, 62400);
+  f.state = 'Illinois';
+  assert.equal(result(f), null);
+  f.primaryResidence.homestead.oneSpouse = 'no';
+  assert.equal(result(f), null);
+  f.primaryResidence.homestead.oneSpouse = 'yes';
+  assert.equal(result(f).drivers.homestead.covered, 50000);
+  f.primaryResidence.ownershipPercent = '25';
+  f.primaryResidence.homestead.otherClaim = 'no';
+  assert.equal(result(f).drivers.homeNonExempt, 100000);
+  f.primaryResidence.homestead.otherClaim = 'yes';
+  assert.equal(result(f), null);
+  assert.equal(result(homeowner('Florida', {}, { land: 'yes' })).drivers.homestead.status, 'uncapped');
+  const under = homeowner('Arizona', { hasMortgage: 'yes', mortgage1Owed: '510000', monthlyMortgagePayment: '1200', homestead: {} });
+  assert.equal(result(under).drivers.homeNonExempt, 0);
+  assert.equal(result(under).drivers.directMortgageMonthly, 1200);
+  under.primaryResidence.ownsHome = 'no';
+  assert.equal(result(under).drivers.homestead, null);
+});
+test('editing the home or changing jurisdictions clears stale answers and manual amounts', () => {
+  const f = homeowner('Washington', {}, { county: 'King' });
+  f.state = 'New York';
+  context.refreshHomestead(f, 'state');
+  assert.equal(result(f), null);
+  assert.equal(f.primaryResidence.homestead.county, undefined);
+  f.primaryResidence.homestead = { domicile:'yes', county:'Kings' };
+  assert.equal(result(f).drivers.homestead.limit, 204825);
+  f.primaryResidence.exemptionMode = 'manual';
+  f.primaryResidence.exemptAmount = '100000';
+  context.refreshHomestead(f,'primaryResidence.homeValue');
+  assert.equal(result(f), null);
+  assert.equal(f.primaryResidence.exemptAmount, '');
+  const az = homeowner();
+  az.primaryResidence.homeValue = '200000';
+  context.refreshHomestead(az,'primaryResidence.homeValue');
+  assert.equal(az.primaryResidence.homestead.recent, undefined);
+  az.primaryResidence.homeValue = '500000';
+  assert.equal(result(az), null);
 });

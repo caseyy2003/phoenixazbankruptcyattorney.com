@@ -8,6 +8,9 @@ import { validateChapter13Step, validateChapter13Form } from '../../lib/chapter1
 import { getMedianForState, MEDIAN_STATES, MEDIAN_VERIFIED_AS_OF } from '../../lib/means-test/medianRepository';
 import { SUPPORTED_FROM } from '../../lib/means-test/tablePeriods';
 import { getIncomeLookbackPeriod } from '../../lib/means-test/dateHelpers';
+import { planHomestead, refreshHomestead } from '../../lib/chapter13/homestead.mjs';
+import { federal } from '../../lib/exemptions/homestead.mjs';
+import { editDollars } from '../../lib/exemptions/currencyInput.mjs';
 import styles from './Chapter13PlanPaymentEstimator.module.css';
 
 const STEP_TITLES = CHAPTER13_INTAKE_SCHEMA.map((s) => s.title);
@@ -62,6 +65,19 @@ function CalculatorHeader() {
 
 function NumberField({ label, value, onChange, helper, error, integer = false, path = '' }) {
   const percent = /\.(ownershipPercent|planInterestRate|trusteePercent)$/.test(path);
+  function changeNumber(event) {
+    const field = event.currentTarget;
+    if (!path.startsWith('primaryResidence.') || integer || percent) {
+      return onChange(field.value.replace(/,/g, '').trim());
+    }
+    const edit = editDollars(displayNumber(value), field.value, field.selectionStart, event.nativeEvent.inputType);
+    // Keep the existing ungrouped form state, but let validation reject malformed pastes.
+    const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$/.test(edit.value);
+    onChange(valid ? edit.value.replace(/,/g, '') : edit.value);
+    queueMicrotask(() => {
+      if (field === document.activeElement && field.value === edit.value) field.setSelectionRange(edit.caret, edit.caret);
+    });
+  }
   const monthly = /^(currentMonthlyIncome|netMonthlyIncome|budget\.)|\.(monthlyPayment|monthlyMortgagePayment|defaultedMonthlyPayment)$/.test(path);
   const unit = percent ? '%' : monthly ? '/ month' : path === 'householdSize' ? (Number(value) === 1 ? 'person' : 'people') : '';
   return (
@@ -69,7 +85,7 @@ function NumberField({ label, value, onChange, helper, error, integer = false, p
       <span className={styles.label}>{label}</span>
       <span className={styles.inputBox} data-invalid={!!error}>
         {!integer && !percent && <span aria-hidden="true">$</span>}
-        <input value={displayNumber(value)} onChange={(e) => onChange(e.target.value.replace(/,/g, '').trim())}
+        <input value={displayNumber(value)} onChange={changeNumber}
           type="text" inputMode={integer ? 'numeric' : 'decimal'} aria-invalid={!!error} />
         {unit && <span aria-hidden="true">{unit}</span>}
       </span>
@@ -80,11 +96,11 @@ function NumberField({ label, value, onChange, helper, error, integer = false, p
 }
 
 function SelectField({ label, value, onChange, options, helper, path }) {
-  if (options.length === 2 && Array.isArray(options[0])) {
+  if (Array.isArray(options[0]) && (options.length === 2 || options[2]?.[0] === 'unsure')) {
     return (
       <fieldset className={styles.field}>
         <legend className={styles.label}>{label}</legend>
-        <div className={path === 'filingType' ? styles.filingChoices : styles.choices}>
+        <div className={path === 'filingType' ? styles.filingChoices : options.length === 3 ? styles.threeChoices : styles.choices}>
           {options.map(([key, name]) => (
             <label className={styles.choice} key={key} data-selected={value === key}>
               <input type="radio" name={path} value={key} checked={value === key} onChange={() => onChange(key)} />
@@ -174,6 +190,64 @@ function PaymentBreakdown({ totals, drivers, months }) {
   );
 }
 
+function HomesteadSummary({ home, state }) {
+  const { rule, period, equity, limit, covered, excess, status, county, alternateLimit } = home;
+  const federalOnly = period?.kind === 'federalOption';
+  const basis = status === 'manual' ? 'Amount you entered' : status === 'none' ? 'No positive equity'
+    : federalOnly ? 'Federal exemption' : [state, county].filter(Boolean).join(' · ');
+  return (
+    <div className={styles.homeSummary}>
+      <strong>{basis}</strong>
+      <dl className={styles.detailRows}>
+        <div><dt>Your share of home equity</dt><dd>{currency(equity.owned)}</dd></div>
+        {period && <div><dt>Estimated exemption limit</dt><dd>{status === 'uncapped' ? 'No dollar cap' : currency(limit)}</dd></div>}
+        <div><dt>Estimated protected equity</dt><dd>{currency(covered)}</dd></div>
+        <div><dt>Home equity used in the liquidation test</dt><dd>{currency(excess)}</dd></div>
+      </dl>
+      {excess > 0 && <p>This amount can raise the minimum paid to unsecured creditors. It is not an extra monthly payment.</p>}
+      {period && <>
+        <p>{period.note ?? rule.note}</p>
+        {alternateLimit != null && alternateLimit !== limit &&
+          <p>Using December-to-December inflation gives a limit of {currency(alternateLimit)}. Confirm the adjustment before relying on this estimate.</p>}
+        <p>{rule.citation} · {rule.sources.map((url, i) =>
+          <React.Fragment key={url}>{i > 0 && ' · '}<a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}</p>
+      </>}
+    </div>
+  );
+}
+
+function HomesteadFields({ form, select, number }) {
+  const home = planHomestead(form);
+  if (!home.equity) return <p className={styles.hint}>Enter your home value, ownership share and any loan balances to see your estimated home equity.</p>;
+  const manual = form.primaryResidence.exemptionMode === 'manual';
+  return (
+    <section className={styles.panel} aria-label="Homestead exemption">
+      <h4>How much home equity is protected?</h4>
+      {home.equity.owned > 0 && <>
+        <p className={styles.hint}>Your share of the equity is {currency(home.equity.owned)}. We use your state and filing date to estimate how much you can protect.</p>
+        {select('primaryResidence.exemptionMode', 'How should we calculate your exemption?',
+          [['estimate', 'Estimate it for me'], ['manual', 'Enter an amount']])}
+        {manual ? number('primaryResidence.exemptAmount', 'Protected home equity',
+          'Use the amount you confirmed for this case, after liens and ownership share. Enter 0 only if none is protected.') : <>
+          {home.period && <p className={styles.hint}>We use {home.period.kind === 'federalOption' ? 'the federal option if available' : 'the exemption for ' + form.state}. If you use another exemption system, enter the protected amount yourself.</p>}
+          {home.questions.map(q => {
+            const path = 'primaryResidence.homestead.' + q.key;
+            if (q.money) return number(path, q.label, 'Use the full-year county figure. If you don’t know it, confirm your protected amount before continuing.');
+            if (q.options) return select(path, q.label, [['', 'Select a county'], ...q.options]);
+            return select(path, q.label, [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']]);
+          })}
+          {home.status === 'review' && <div className={styles.callout} role="status">
+            {home.error} Once you confirm how much is protected, choose “Enter an amount” above.
+          </div>}
+        </>}
+      </>}
+      <div aria-live="polite">
+        {home.excess != null && <HomesteadSummary home={home} state={form.state} />}
+      </div>
+    </section>
+  );
+}
+
 function Results({ estimate, data, resultRef }) {
   const { planTerm, totals, drivers, feasibility, uncertaintyFlags } = estimate;
   const isAffordable = feasibility.shortfall < 0.000001;
@@ -219,6 +293,10 @@ function Results({ estimate, data, resultRef }) {
       <dl className={styles.detailRows}>
         {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      {drivers.homestead && <>
+        <h4>Home equity and your plan</h4>
+        <HomesteadSummary home={drivers.homestead} state={data.state} />
+      </>}
       <h4>Major payment drivers over the plan term</h4>
       <ul style={{ paddingLeft: '1.2rem' }}>
         <li>Mortgage arrears to cure: {currency(drivers.homeArrearsToCure + drivers.otherRealEstateArrears)}</li>
@@ -256,6 +334,7 @@ function Results({ estimate, data, resultRef }) {
         {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1325/" target="_blank" rel="noreferrer">11 U.S.C. § 1325</a>
         {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1322/" target="_blank" rel="noreferrer">11 U.S.C. § 1322</a>
         {' · '}<a href="https://uscode.house.gov/us/usc/t28/s586/" target="_blank" rel="noreferrer">28 U.S.C. § 586</a>
+        {drivers.homestead && <>{' · '}<a href={federal.source} target="_blank" rel="noreferrer">11 U.S.C. § 522</a></>}
         {data.state === 'Arizona' && <>{' · '}<a href="https://www.azb.uscourts.gov/rule-2084-4" target="_blank" rel="noreferrer">Arizona LBR 2084-4</a></>}
       </p>
       <p className={styles.callout}>This calculator provides an educational estimate only. It is not legal advice. Actual plan payments depend on your full financial picture, local court practice, trustee requirements, claims filed and other case-specific factors.</p>
@@ -289,12 +368,16 @@ export default function Chapter13PlanPaymentEstimator() {
 
   function update(path, value) {
     setForm((previous) => {
-      if (path === 'filingType' || path === 'householdSize') return updateFilingHousehold(previous, path, value);
       const next = copy(previous);
+      if (path === 'filingType' || path === 'householdSize') {
+        if (path === 'filingType' && previous.filingType !== value) refreshHomestead(next, path);
+        return updateFilingHousehold(next, path, value);
+      }
       const parts = path.split('.');
       let obj = next;
       for (let i = 0; i < parts.length - 1; i += 1) obj = obj[parts[i]];
       obj[parts[parts.length - 1]] = value;
+      refreshHomestead(next, path);
       if (path.startsWith('budget.') && path !== 'budget.projectedUnsecuredMonthly') next.budgetConfirmed = false;
       return next;
     });
@@ -330,10 +413,10 @@ export default function Chapter13PlanPaymentEstimator() {
   const number = (path, label, helper, integer = false) => <NumberField key={path} path={path} label={label} helper={helper}
     value={getPath(form, path)} onChange={(v) => update(path, v)} error={errors[errorKey(path)]} integer={integer} />;
   const select = (path, label, options, helper) => <SelectField key={path} path={path} label={label} helper={helper} options={options}
-    value={getPath(form, path)} onChange={(v) => update(path, v)} />;
+    value={getPath(form, path) ?? ''} onChange={(v) => update(path, v)} />;
   const yn = (path, label, helper) => select(path, label, [['no', 'No'], ['yes', 'Yes']], helper);
   const date = (path, label, helper, min, max) => <DateField key={path} path={path} label={label} helper={helper} min={min} max={max}
-    value={getPath(form, path)} onChange={(v) => update(path, v)} />;
+    value={getPath(form, path) ?? ''} onChange={(v) => update(path, v)} />;
   const add = (path, factory, title) => <button type="button" className={styles.secondary} onClick={() => rowUpdate(path, -1, factory)}>{title}</button>;
   const remove = (path, index, title) => <button type="button" className={styles.secondary} onClick={() => rowUpdate(path, index, null, true)}>{title}</button>;
 
@@ -369,7 +452,7 @@ export default function Chapter13PlanPaymentEstimator() {
       case 0: return <>
         <div className={styles.pair}>
           {select('state', 'What state do you live in?', MEDIAN_STATES)}
-          {date('filingDate', 'Expected bankruptcy filing date', 'The calculator uses the median income table effective on this date.', SUPPORTED_FROM)}
+          {date('filingDate', 'Expected bankruptcy filing date', 'This date determines which income and homestead rules we use.', SUPPORTED_FROM)}
         </div>
         {select('filingType', 'Will your spouse be filing bankruptcy with you?', [['individual', 'No, I am filing on my own'], ['joint', 'Yes, we are filing together']])}
         {number('householdSize', 'How many people are in your household?', 'Include yourself, your spouse if they live with you (even if they are not filing), and your dependents.', true)}
@@ -387,8 +470,9 @@ export default function Chapter13PlanPaymentEstimator() {
       case 2: return <>
         {yn('primaryResidence.ownsHome', 'Do you own a primary residence?')}
         {yes(h.ownsHome) && <>
-          {exemptionHelp}
-          {assetFields('primaryResidence', 'homeValue', 'What is the current value of your home?')}
+          {number('primaryResidence.homeValue', 'What is the current value of your home?', 'Enter the full market value, even if you own only part of it.')}
+          {number('primaryResidence.ownershipPercent', 'What percentage of the equity is included in your case?', 'Enter 100 for all of it or 50 for half. Include both spouses’ shares if filing together. Check how community property affects your share.')}
+          {number('primaryResidence.otherLiens', 'Other liens against the home (if any)', 'Leave out any mortgages you enter below.')}
           {yn('primaryResidence.keepHome', 'Do you intend to keep the home?')}
           {yn('primaryResidence.hasMortgage', 'Do you have a mortgage or home loan?')}
           {yes(h.hasMortgage) && <>
@@ -407,6 +491,7 @@ export default function Chapter13PlanPaymentEstimator() {
               </>}
             </>}
           </>}
+          <HomesteadFields form={form} select={select} number={number} />
         </>}
       </>;
       case 3: return <>

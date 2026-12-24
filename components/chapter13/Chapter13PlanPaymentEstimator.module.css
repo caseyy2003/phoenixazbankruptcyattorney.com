@@ -293,3 +293,13 @@
   .calculator .masthead, .calculator .brand, .amount, .amount > :is(div, span, p) { color: #102e50; background: transparent; }
   .breakdown, .metrics, .amount, .status, .detailRows > div { break-inside: avoid; }
 }
+
+.threeChoices { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.homeSummary { font-size: 14px; overflow-wrap: anywhere; }
+.homeSummary > strong { display: block; margin-bottom: 10px; color: #154a7c; }
+.homeSummary .detailRows > div:last-child { background: #e7f5f3; color: #105856; padding: 12px; border-radius: 8px; border: 0; }
+.homeSummary .detailRows > div:last-child dt { color: inherit; font-weight: 600; }
+.calculator .homeSummary p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 10px; }
+@container estimator (max-width: 560px) {
+  .threeChoices, .panel .choices { grid-template-columns: 1fr; }
+}
