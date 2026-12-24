@@ -1,8 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  compiledOn, federal, jurisdictions, getHomesteadRule, homeEquity,
+  validMedian, compiledOn, federal, jurisdictions, getHomesteadRule, homeEquity,
   homesteadQuestions, estimateHomestead,
 } from '../../lib/exemptions/homestead.mjs';
+import { editDollars } from '../../lib/exemptions/currencyInput.mjs';
 import styles from './HomesteadEstimator.module.css';
 
 const steps = ['Your home', 'Exemption rules', 'Your estimate'];
@@ -43,12 +44,25 @@ function Banner() {
 }
 
 function Amount({label, hint, value, onChange, percent}) {
+  function changeAmount(event) {
+    const field = event.currentTarget;
+    if (percent) return onChange(field.value);
+    const edit = editDollars(value ?? '', field.value, field.selectionStart, event.nativeEvent.inputType);
+    onChange(edit.value);
+    // Restore the caret after React updates the controlled input, even when
+    // only a comma was deleted and the formatted value did not change.
+    queueMicrotask(() => {
+      if (field === document.activeElement && field.value === edit.value) {
+        field.setSelectionRange(edit.caret, edit.caret);
+      }
+    });
+  }
   return <label className={styles.field}>
     {label}
     <span className={styles.amount}>
       {!percent && <span aria-hidden="true">$</span>}
       <input type="text" inputMode="decimal" autoComplete="off" value={value ?? ''}
-        onChange={e => onChange(e.target.value)} maxLength={20} />
+        onChange={changeAmount} maxLength={20} />
       {percent && <span>%</span>}
     </span>
     <small>{hint}</small>
@@ -113,17 +127,21 @@ function Result({result, input}) {
           <dd>{status === 'uncapped' ? 'No dollar cap' : money(limit)}</dd></div>
         <div><dt>Equity above the limit</dt><dd>{money(excess)}</dd></div>
       </dl>
+      {result.alternateLimit && result.alternateLimit !== limit && <p>
+        Using December-to-December inflation instead would give a limit of {money(result.alternateLimit)}.
+        Confirm which adjustment applies before relying on the result.
+      </p>}
       <p>{equity.owned === 0 ? 'Your figures show no positive equity in your share of the home.'
         : excess > 0 ? 'Ask a bankruptcy attorney to review the amount above the limit. Selling costs and other exemptions may affect it.'
         : 'Your share fits within the estimated limit. This alone cannot tell you whether you can keep the home.'}</p>
     </>}
-    {period && <p>{rule.note}</p>}
+    {period && <p>{period.note ?? rule.note}</p>}
     <p>This estimate covers one owner and one home. It excludes selling costs, other exemptions and any decision about whether a lien can be removed. A homestead exemption does not cancel your mortgage.</p>
     <details>
       <summary>Sources and limits</summary>
       <p>{rule.citation}</p>
       <ul>{rule.sources.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./,'')}</a></li>)}</ul>
-      <p><a href={federal.source} target="_blank" rel="noreferrer">11 U.S.C. § 522</a> covers domicile, federal exemptions and limits on state exemptions. Recent acquisitions, transfers and certain debts can reduce protection. Where a choice exists, compare the complete state and federal systems separately.</p>
+      <p><a href={federal.source} target="_blank" rel="noreferrer">11 U.S.C. § 522</a> covers domicile, federal exemptions and limits on state exemptions. Recent acquisitions, transfers and certain debts can reduce protection. See the <a href={federal.adjustmentSource} target="_blank" rel="noreferrer">federal dollar adjustments</a>. Where a choice exists, compare the complete state and federal systems separately.</p>
       <small>Data compiled {dateLabel(compiledOn)}. Confirm the law for your filing date.</small>
     </details>
   </div>;
@@ -167,6 +185,9 @@ export default function HomesteadEstimator() {
       if (!rule || !input.filingDate) return fail('Select the state and enter the filing date.');
       if (!equity) return fail('Enter a positive home value, both balances (0 if none) and an ownership percentage above 0 and up to 100. Use no more than two decimal places for dollars.');
       return navigate(period ? 1 : 2);
+    }
+    if (questions.some(q => q.money && input[q.key]?.trim() && !validMedian(input[q.key]))) {
+      return fail('Enter a positive county median in dollars or leave the field blank if you do not know it.');
     }
     if (questions.some(q => !q.money && !input[q.key])) return fail('Answer each question. Choose “Not sure” if you need help.');
     navigate(2);

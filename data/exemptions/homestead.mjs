@@ -1,12 +1,13 @@
 // Coverage dates are inclusive. A null limit requires resolution by kind.
 export const homesteadData = {
-  "compiledOn": "2026-12-23",
+  "compiledOn": "2026-12-24",
   "federal": {
     "from": "2025-04-01",
     "through": "2028-03-31",
     "homestead": 31575,
     "recentInterestCap": 214000,
-    "source": "https://uscode.house.gov/us/usc/t11/s522/"
+    "source": "https://uscode.house.gov/us/usc/t11/s522/",
+    "adjustmentSource": "https://www.govinfo.gov/content/pkg/FR-2025-02-04/pdf/2025-02207.pdf"
   },
   "states": {
     "AL": {
@@ -36,7 +37,8 @@ export const homesteadData = {
       "citation": "Alaska Stat. § 09.38.010 and 8 AAC 95.030",
       "sources": [
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-95.030",
-        "https://law.justia.com/codes/alaska/title-9/chapter-38/section-09-38-010/"
+        "https://law.justia.com/codes/alaska/title-9/chapter-38/section-09-38-010/",
+        "https://public.courts.alaska.gov/web/forms/docs/civ-511.pdf"
       ],
       "note": "Your ownership percentage also limits your share of the Alaska exemption.",
       "periods": [
@@ -71,7 +73,7 @@ export const homesteadData = {
     },
     "AR": {
       "name": "Arkansas",
-      "citation": "Ark. Const. art. 9, §§ 3-5; Ark. Code § 16-66-210",
+      "citation": "Ark. Const. art. 9, §§ 3–5 and Ark. Code § 16-66-210",
       "sources": [
         "https://law.justia.com/codes/arkansas/title-16/subtitle-5/chapter-66/subchapter-2/section-16-66-210/"
       ],
@@ -93,7 +95,7 @@ export const homesteadData = {
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=704.730.",
         "https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf"
       ],
-      "note": "This compares the prior calendar year’s county median with an estimated floor and ceiling calculated using annual California CPI-U and $25 rounding. It covers the § 704 system only.",
+      "note": "The § 704 estimate uses the prior year’s county median, subject to a floor and ceiling calculated from California’s annual average CPI-U with yearly rounding to $25. Verify the county figure and indexing method. The alternative § 703 system is not included.",
       "periods": [
         {
           "from": "2026-01-01",
@@ -101,7 +103,9 @@ export const homesteadData = {
           "limit": null,
           "kind": "countyMedian",
           "floor": 370650,
-          "ceiling": 741300
+          "ceiling": 741300,
+          "decemberFloor": 370975,
+          "decemberCeiling": 741925
         }
       ]
     },
@@ -172,7 +176,7 @@ export const homesteadData = {
     },
     "FL": {
       "name": "Florida",
-      "citation": "Fla. Const. art. X, § 4; Fla. Stat. ch. 222",
+      "citation": "Fla. Const. art. X, § 4 and Fla. Stat. ch. 222",
       "sources": [
         "https://www.flsenate.gov/laws/constitution"
       ],
@@ -189,7 +193,7 @@ export const homesteadData = {
     },
     "GA": {
       "name": "Georgia",
-      "citation": "Ga. Code § 44-13-100(a)(1); HB 1024 (2026)",
+      "citation": "Ga. Code § 44-13-100(a)(1) and HB 1024 (2026)",
       "sources": [
         "https://gov.georgia.gov/document/2026-signed-legislation/hb-1024/download",
         "https://www.gamb.uscourts.gov/USCourts/news/homestead-exemption-increase-announcement"
@@ -217,7 +221,7 @@ export const homesteadData = {
       "sources": [
         "https://data.capitol.hawaii.gov/hrsarchive/hrs2025/Vol13_Ch0601-0676/HRS0651/HRS_0651-0092.htm"
       ],
-      "note": "This compares one qualifying parcel in Hawaii. Confirm its appraised value and recorded liens.",
+      "note": "Hawaii allows one exemption per parcel. This estimate uses the individual or head-of-family and age-based amount, as applicable.",
       "periods": [
         {
           "from": "2026-01-01",
@@ -295,7 +299,7 @@ export const homesteadData = {
     },
     "KS": {
       "name": "Kansas",
-      "citation": "Kan. Const. art. 15, § 9; Kan. Stat. § 60-2301",
+      "citation": "Kan. Const. art. 15, § 9 and Kan. Stat. § 60-2301",
       "sources": [
         "https://ksrevisor.gov/statutes/chapters/ch60/060_023_0001.html"
       ],
@@ -340,26 +344,35 @@ export const homesteadData = {
           "limit": 35000
         }
       ],
-      "land": "Is this contiguous property at most five acres in a municipality or 200 acres outside one?"
+      "land": "Is this contiguous property at most five acres in a municipality or 200 acres outside one?",
+      "specialReview": {
+        "label": "Do any of your debts come directly from a catastrophic or terminal illness or injury?",
+        "reason": "Louisiana may protect more equity against certain medical obligations. Check uninsured costs and income before applying a limit."
+      }
     },
     "ME": {
       "name": "Maine",
-      "citation": "Me. Rev. Stat. tit. 14, § 4422",
+      "citation": "14 M.R.S. § 4422(1) and Maine Supreme Judicial Court Order JB-24-02",
       "sources": [
-        "https://www.legislature.maine.gov/statutes/14/title14sec4422.html"
+        "https://www.legislature.maine.gov/statutes/14/title14sec4422.html",
+        "https://www.courts.maine.gov/adminorders/jb-24-02.pdf"
       ],
-      "note": "Minor dependents, age and disability can raise the limit. Medical debt and a co-owner’s death may change the result.",
+      "note": "The court’s adjusted amounts apply here. Age, disability, minor dependents and co-ownership affect the limit. A co-owner’s death can change the result.",
       "periods": [
         {
           "from": "2026-01-01",
-          "through": "2027-06-30",
-          "limit": 80000,
-          "higher": 160000,
-          "ownershipPool": 160000,
-          "higherPool": 240000
+          "through": "2027-03-31",
+          "limit": 94300,
+          "higher": 188550,
+          "ownershipPool": 188550,
+          "higherPool": 282800
         }
       ],
-      "enhancement": "Are you or a dependent age 60 or older, or unable to do substantial work because of a disability expected to last at least 12 months or result in death?"
+      "enhancement": "Are you or a dependent age 60 or older, or unable to do substantial work because of a disability that has lasted or is expected to last at least 12 months or result in death?",
+      "specialReview": {
+        "label": "Are you trying to protect your home from a recorded lien, medical debt or a judgment for harm beyond ordinary negligence?",
+        "reason": "The recording date of a lien, medical debt and some judgments can change how much equity Maine protects. Review those debts separately."
+      }
     },
     "MD": {
       "name": "Maryland",
@@ -368,8 +381,18 @@ export const homesteadData = {
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=11-504",
         "https://mgaleg.maryland.gov/2026RS/fnotes/bil_0009/sb0939.pdf#page=1"
       ],
-      "note": "The amount is shared when several people in the same bankruptcy claim the same property.",
+      "note": "From June 1, 2026, people in the same bankruptcy claiming the same property share a $125,000 limit.",
       "periods": [
+        {
+          "from": "2026-01-01",
+          "through": "2026-05-31",
+          "limit": 31575,
+          "specialReview": {
+            "label": "Have you or a family member successfully claimed a bankruptcy homestead exemption on this property in the previous eight years?",
+            "reason": "Check the prior claim and family relationship under Maryland’s rules for filings before June 1, 2026."
+          },
+          "note": "For filings before June 1, 2026, Maryland tied the limit to the federal amount and restricted repeat claims."
+        },
         {
           "from": "2026-06-01",
           "through": "2027-06-30",
@@ -418,16 +441,23 @@ export const homesteadData = {
           "higher": 76725
         }
       ],
-      "enhancement": "Are you or a dependent age 65 or older or disabled?"
+      "enhancement": "Will you or a dependent be 65 or older or disabled on the filing date?"
     },
     "MN": {
       "name": "Minnesota",
       "citation": "Minn. Stat. § 510.02",
       "sources": [
-        "https://www.revisor.mn.gov/statutes/2026/cite/510.02"
+        "https://www.revisor.mn.gov/statutes/2026/cite/510.02",
+        "https://www.revisor.mn.gov/statutes/2024/cite/510.02"
       ],
       "note": "Minnesota sets a single limit per homestead, including where multiple owners claim it.",
       "periods": [
+        {
+          "from": "2026-01-01",
+          "through": "2026-06-30",
+          "limit": 510000,
+          "higher": 1275000
+        },
         {
           "from": "2026-07-01",
           "through": "2027-06-30",
@@ -481,14 +511,15 @@ export const homesteadData = {
       "sources": [
         "https://leg.mt.gov/bills/mca/title_0700/chapter_0320/part_0010/section_0040/0700-0320-0010-0040.html",
         "https://extension-store.montana.edu/montguides/using-a-homestead-declaration-to-protect-your-home-from-creditors",
-        "https://www.revenue.mt.gov/taxes/miscellaneous/help-integrity-fee"
+        "https://revenue.mt.gov/taxes/miscellaneous/help-integrity-fee",
+        "https://www.findlaw.com/state/montana-law/montana-homestead-laws.html"
       ],
-      "note": "Montana State University and the Department of Revenue differ by one dollar. This estimate uses the lower amount and prorates it for your ownership share.",
+      "note": "This estimate applies the annual 4% increase and drops cents after the final adjustment. Montana State University lists $1 less. Confirm the exact amount if that difference matters. Co-owners receive a proportional share.",
       "periods": [
         {
           "from": "2026-01-01",
           "through": "2026-12-31",
-          "limit": 425827
+          "limit": 425828
         }
       ],
       "prorate": true,
@@ -512,7 +543,7 @@ export const homesteadData = {
     },
     "NV": {
       "name": "Nevada",
-      "citation": "Nev. Rev. Stat. § 115.010",
+      "citation": "Nev. Rev. Stat. §§ 115.010 and 115.020",
       "sources": [
         "https://www.leg.state.nv.us/nrs/nrs-115.html"
       ],
@@ -566,14 +597,16 @@ export const homesteadData = {
         "https://law.justia.com/codes/new-mexico/chapter-42/article-10/section-42-10-9/",
         "https://nmb.uscourts.gov/sites/default/files/opinions/Reeves_MO_26-10145_entered.pdf#page=6"
       ],
-      "note": "This is the ordinary individual limit for a qualifying New Mexico domicile.",
+      "note": "New Mexico allows a higher limit for a surviving spouse who meets both conditions.",
       "periods": [
         {
           "from": "2026-01-01",
           "through": "2027-06-30",
-          "limit": 150000
+          "limit": 150000,
+          "higher": 300000
         }
-      ]
+      ],
+      "enhancement": "Did your spouse die within the two years before your claim, and would they have qualified for the exemption on this home if still alive?"
     },
     "NY": {
       "name": "New York",
@@ -581,9 +614,9 @@ export const homesteadData = {
       "sources": [
         "https://www.nysenate.gov/legislation/laws/CVP/5206",
         "https://www.nysenate.gov/legislation/laws/CVP/5253",
-        "https://www.nolo.com/legal-encyclopedia/how-does-bankruptcy-work-in-new-york-state.html"
+        "https://www.dfs.ny.gov/industry_guidance/exemption_from_judgments"
       ],
-      "note": "The county where the home is located determines the tier. The adjusted amounts are cross-checked against a secondary source. Confirm the current adjustment before relying on it.",
+      "note": "The county determines the exemption tier. These New York Department of Financial Services amounts apply through March 31, 2027.",
       "periods": [
         {
           "from": "2026-01-01",
@@ -678,7 +711,7 @@ export const homesteadData = {
     },
     "OR": {
       "name": "Oregon",
-      "citation": "Or. Rev. Stat. § 18.395",
+      "citation": "Or. Rev. Stat. §§ 18.395, 18.398 and 18.402",
       "sources": [
         "https://www.courts.oregon.gov/Documents/Homestead-Garnishment-Exemption-Adjustments-Table.pdf",
         "https://www.oregonlegislature.gov/bills_laws/ors/ors018.html"
@@ -696,7 +729,11 @@ export const homesteadData = {
           "limit": 158300
         }
       ],
-      "land": "Is the property at most one block in a town or city, or 160 acres outside one?"
+      "land": "Is the property one block or less in a town or city laid out in blocks and lots, or 160 acres or less elsewhere?",
+      "specialReview": {
+        "label": "Do you owe child support, spousal support or restitution ordered in a judgment?",
+        "reason": "Oregon has separate rules for support obligations and restitution. The ordinary home exemption may overstate protection against these debts."
+      }
     },
     "PA": {
       "name": "Pennsylvania",
@@ -734,10 +771,17 @@ export const homesteadData = {
       "citation": "S.C. Code § 15-41-30",
       "sources": [
         "https://www.scstatehouse.gov/code/t15c041",
-        "https://www.scstatehouse.gov/state_register?file=Sr50-2.pdf&first=FILE&pdf=1#page=25"
+        "https://www.scstatehouse.gov/state_register?file=Sr50-2.pdf&first=FILE&pdf=1#page=25",
+        "https://www.scstatehouse.gov/state_register?file=Sr48-2.pdf&first=FILE&pdf=1#page=14"
       ],
       "note": "South Carolina adjusted its individual and shared limits on July 1, 2026.",
       "periods": [
+        {
+          "from": "2026-01-01",
+          "through": "2026-06-30",
+          "limit": 76125,
+          "ownershipPool": 152250
+        },
         {
           "from": "2026-07-01",
           "through": "2027-06-30",
@@ -780,7 +824,7 @@ export const homesteadData = {
     },
     "TX": {
       "name": "Texas",
-      "citation": "Tex. Const. art. XVI, §§ 50-51; Tex. Prop. Code ch. 41",
+      "citation": "Tex. Const. art. XVI, §§ 50–51 and Tex. Prop. Code § 41.002",
       "sources": [
         "https://statutes.capitol.texas.gov/GetStatute.aspx?Code=PR&Value=41.002"
       ],
@@ -847,9 +891,9 @@ export const homesteadData = {
       "citation": "Wash. Rev. Code § 6.13.030",
       "sources": [
         "https://app.leg.wa.gov/RCW/default.aspx?cite=6.13.030",
-        "https://wcrer.be.uw.edu/wp-content/uploads/sites/60/2026/03/Washington-Housing-Market-Report-Q4-2025-Annual-Medians.pdf#page=1"
+        "https://wcrer.be.uw.edu/wp-content/uploads/sites/60/2026/11/Washington-Housing-Market-Report-Q3-2026.pdf#page=17"
       ],
-      "note": "Washington uses the greater of the statutory minimum or the previous year’s county median. The research center reports no 2025 median for Garfield County.",
+      "note": "Washington uses the greater of $125,000 or the prior year’s county median. This estimate uses 2025 annual single-family prices from the Washington Center for Real Estate Research.",
       "periods": [
         {
           "from": "2026-01-01",
@@ -869,7 +913,7 @@ export const homesteadData = {
             "Douglas": 485905,
             "Ferry": 199500,
             "Franklin": 422813,
-            "Garfield": null,
+            "Garfield": 229091,
             "Grant": 352000,
             "Grays Harbor": 330370,
             "Island": 609890,
@@ -907,14 +951,18 @@ export const homesteadData = {
       "sources": [
         "https://code.wvlegislature.gov/38-10-4/"
       ],
-      "note": "This uses the ordinary bankruptcy allowance. Special professional liability rules can affect physicians.",
+      "note": "Qualifying West Virginia physicians may have a higher household limit for certain medical liability judgments. This is the ordinary bankruptcy allowance.",
       "periods": [
         {
           "from": "2026-01-01",
           "through": "2027-06-30",
           "limit": 35000
         }
-      ]
+      ],
+      "specialReview": {
+        "label": "Are you a West Virginia physician filing in part because of a medical malpractice verdict or judgment?",
+        "reason": "Check licensure, the judgment and current malpractice insurance. A qualifying physician’s household limit can reach $250,000."
+      }
     },
     "WI": {
       "name": "Wisconsin",
@@ -937,7 +985,7 @@ export const homesteadData = {
       "name": "Wyoming",
       "citation": "Wyo. Stat. § 1-20-101",
       "sources": [
-        "https://wyoleg.gov/statutes/compress/title01.pdf"
+        "https://wyoleg.gov/statutes/compress/title01.pdf#page=160"
       ],
       "note": "This compares one owner’s equity with Wyoming’s individual limit.",
       "periods": [

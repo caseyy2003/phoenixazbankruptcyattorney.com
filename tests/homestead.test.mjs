@@ -7,7 +7,7 @@ import {
 const form = (state, extra = {}) => ({
   state, filingDate:'2026-12-23', value:600000, mortgage:100000, liens:0, share:100,
   domicile:'yes', primary:'yes', recent:'no', otherClaim:'no', recorded:'yes',
-  enhanced:'no', minor:'no', married:'no', priorDebt:'no', land:'yes', federalElection:'yes',
+  specialReview:'no', enhanced:'no', minor:'no', married:'no', priorDebt:'no', land:'yes', federalElection:'yes',
   ...extra,
 });
 const estimate = (state, extra) => estimateHomestead(form(state, extra));
@@ -51,8 +51,8 @@ test('adjustments only apply for supported dates', () => {
   for (const [state,from,before,after] of [
     ['MO','2027-01-01',15000,40000], ['AL','2027-04-01',18800,20475],
     ['MI','2026-04-01',46125,51150], ['GA','2026-07-01',21500,50000],
-    ['MD','2026-06-01',null,125000], ['MN','2026-07-01',null,540000],
-    ['OR','2026-07-01',154200,158300], ['SC','2026-07-01',null,80125],
+    ['MD','2026-06-01',31575,125000], ['MN','2026-07-01',510000,540000],
+    ['OR','2026-07-01',154200,158300], ['SC','2026-07-01',76125,80125],
   ]) {
     const prior = new Date(Date.parse(from)-86400000).toISOString().slice(0,10);
     assert.equal(estimate(state,{filingDate:prior}).limit,before);
@@ -67,18 +67,19 @@ test('county tiers and unavailable data', () => {
   }
   assert.equal(Object.keys(estimate('WA').period.counties).length,39);
   assert.equal(estimate('WA',{county:'King'}).limit,940000);
-  for (const county of ['Garfield','unknown','toString','']) review(estimate('WA',{county}));
+  assert.equal(estimate('WA',{county:'Garfield'}).limit,229091);
+  for (const county of ['unknown','toString','']) review(estimate('WA',{county}));
   review(estimate('CA'));
   for (const [median,amount] of [[100000,370650],[550000,550000],[1400000,741300]]) {
     assert.equal(estimate('CA',{median}).limit,amount);
   }
 });
 test('co-owners, fractional shares, competing claims and declarations', () => {
-  for (const [code,limit] of [['IL',25000],['SC',40062.5],['AK',18225],['ME',40000],['MT',106456.75]]) {
+  for (const [code,limit] of [['IL',25000],['SC',40062.5],['AK',18225],['ME',47137.50],['MT',106457]]) {
     assert.equal(estimate(code,{share:25}).limit,limit,code);
   }
-  assert.equal(estimate('ME',{minor:'yes'}).limit,160000);
-  assert.equal(estimate('ME',{share:25,enhanced:'yes'}).limit,60000);
+  assert.equal(estimate('ME',{minor:'yes'}).limit,188550);
+  assert.equal(estimate('ME',{share:25,enhanced:'yes'}).limit,70700);
   assert.equal(estimate('MA',{enhanced:'yes'}).limit,1000000);
   review(estimate('MA',{share:50}));
   review(estimate('AZ',{share:50,otherClaim:'yes'}));
@@ -122,4 +123,53 @@ test('only visible answers can change the result', () => {
   assert.ok(!homesteadQuestions(form('GA',{primary:'no'})).some(q=>q.key==='married'));
   assert.equal(estimate('GA',{married:'no',both:'yes'}).limit,50000);
   assert.equal(estimate('MI',{minor:'yes'}).limit,51150);
+});
+
+test('adjusted Maine amounts, ownership pools and qualifying New Mexico survivors', () => {
+  assert.equal(estimate('ME').limit,94300);
+  assert.equal(estimate('ME',{enhanced:'yes'}).limit,188550);
+  assert.equal(estimate('ME',{share:50,enhanced:'yes'}).limit,141400);
+  assert.equal(estimate('ME',{share:40,minor:'yes'}).limit,75420);
+  assert.equal(estimate('ME',{share:95,enhanced:'yes'}).limit,188550);
+  assert.equal(estimate('NM').limit,150000);
+  assert.equal(estimate('NM',{enhanced:'yes'}).limit,300000);
+  review(estimate('NM',{enhanced:'unsure'}));
+  review(estimate('NM',{enhanced:'yes',recent:'yes'}));
+  assert.equal(estimate('NM',{enhanced:'no',recent:'yes'}).limit,150000);
+});
+
+test('special debt screens and time-limited Maryland repeat claims', () => {
+  for (const code of ['ME','LA','WV','OR']) {
+    for (const specialReview of ['yes','unsure',undefined]) review(estimate(code,{specialReview}));
+  }
+  review(estimate('MD',{filingDate:'2026-05-31',specialReview:'yes'}));
+  assert.equal(estimate('MD',{filingDate:'2026-06-01',specialReview:'yes'}).limit,125000);
+  assert.equal(estimate('SC',{filingDate:'2026-06-30',share:25}).limit,38062.5);
+  assert.equal(estimate('MN',{filingDate:'2026-06-30',enhanced:'yes'}).limit,1275000);
+  assert.equal(estimate('MT').limit,425828);
+});
+test('all 39 Washington figures and the three NY tiers resolve without inventing county prices', () => {
+  const wa = getHomesteadRule('WA','2026-12-24').period.counties;
+  for (const [county,price] of Object.entries(wa)) {
+    assert.ok(Number.isInteger(price) && price>0);
+    assert.equal(estimate('WA',{county}).limit,Math.max(125000,price));
+  }
+  const ny = getHomesteadRule('NY','2026-12-24').period.counties;
+  assert.deepEqual([204825,170700,102400].map(n=>Object.values(ny).filter(x=>x===n).length),[10,6,1]);
+  assert.equal(estimate('NY',{county:'Queens',recent:'yes'}).limit,204825);
+  review(estimate('NY',{county:'Queens',filingDate:'2027-04-01'}));
+  review(estimate('WA',{county:'King',filingDate:'2027-01-01'}));
+});
+test('California CPI-U series, annually rounded to $25, and median clamp', () => {
+  const annual = [285315,297371,319224,331804,341951,352508];
+  const december = [287367,306109,323148,334395,344295,355343];
+  const adjusted = (series,base) => series.slice(1).reduce((a,n,i)=>Math.round(a*n/series[i]/25)*25,base);
+  for (const [base,median] of [[300000,'250,000'],[600000,'1,250,000']]) {
+    const result = estimate('CA',{median});
+    assert.equal(result.limit,adjusted(annual,base));
+    assert.equal(result.alternateLimit,adjusted(december,base));
+  }
+  const mid = estimate('CA',{median:'512,345.25'});
+  assert.equal(mid.limit,mid.alternateLimit);
+  review(estimate('CA',{median:'1,23'}));
 });
