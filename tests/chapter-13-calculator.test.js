@@ -38,9 +38,23 @@ test('all 50 states and DC use the applicable filing-date table and extra person
   assert.equal(h.getMedianForState('District of Columbia', '2025-11-01').median[0], 83202);
   assert.equal(h.determinePlanTerm({ state: 'Arizona', filingDate: '2026-12-23', currentMonthlyIncome: '7500', householdSize: 6 }).medianAnnual, 144232);
   assert.equal(h.getMedianForState('Arizona', '2026-02-30'), null);
-  assert.equal(h.getMedianForState('Arizona', '2026-12-23').medianProvisional, false);
+  const verified = h.getMedianForState('Arizona', '2026-12-24');
+  assert.equal(verified.medianVerifiedAsOf, '2026-12-24');
+  assert.equal(verified.medianProvisional, false);
+  assert.equal(h.getMedianForState('Arizona', '2026-12-25').medianProvisional, true);
   assert.equal(h.getMedianForState('Arizona', '2027-01-01').medianProvisional, true);
   assert.equal(h.getMedianForState('Alaska', '2026-10-31').period.median, '20260401');
+});
+
+test('Chapter 13 uses every December row for each household size and applies the extra-person increment', () => {
+  for (const state of h.MEDIAN_STATES) {
+    const row = context.decemberMedian.values[state];
+    for (const size of [1, 2, 3, 4, 5, 8]) {
+      const plan = h.determinePlanTerm({ state, filingDate: '2026-12-24', householdSize: size, currentMonthlyIncome: '3000' });
+      const expected = Math.max(...row.slice(0, size)) + Math.max(0, size - 4) * 11100;
+      assert.equal(plan.medianAnnual, expected, state);
+    }
+  }
 });
 
 test('median changes and household size change the applicable commitment period', () => {

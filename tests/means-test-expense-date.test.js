@@ -7,8 +7,8 @@ const test = require('node:test');
 const root = path.join(__dirname, '..');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-test', name + '.json'), 'utf8'));
 const data = { oldExpenses: json('20251101-expenses'), newExpenses: json('20260715-expenses'), oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
-const source = ['numberFormatting', 'tablePeriods', 'medianRepository', 'calculations', 'irsStandardsData', 'standardsRepository', 'expenseEstimate', 'validation', 'resultClassification', 'dateHelpers'].map(name => fs.readFileSync(path.join(root, 'lib/means-test', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
-const h = vm.runInNewContext(source + '\n({ getStandardsForState, getTablePeriod, getPlanningEstimateMessage, TABLE_PERIODS, getDatedMedianIncome, getNationalStandardAmount, getHealthCareAllowance, getHousingAllowances, calculateVehicleDeduction, calculateExpenseEstimate, validateScreeningStep, validateExpenseHousehold, classifyMeansTestResult, classifyMedianResult, getIncomeLookbackPeriod })', data);
+const source = ['numberFormatting', 'tablePeriods', 'medianRepository', 'calculations', 'irsStandardsData', 'stateMedianIncomeData', 'household', 'standardsRepository', 'expenseEstimate', 'validation', 'resultClassification', 'dateHelpers'].map(name => fs.readFileSync(path.join(root, 'lib/means-test', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
+const h = vm.runInNewContext(source + '\n({ getStateMedianIncome, STATE_MEDIAN_INCOME, MEDIAN_INCOME_EFFECTIVE_DATE, ADDITIONAL_HOUSEHOLD_MEMBER_AMOUNT, STATES, getStandardsForState, getTablePeriod, getPlanningEstimateMessage, TABLE_PERIODS, getDatedMedianIncome, getNationalStandardAmount, getHealthCareAllowance, getHousingAllowances, calculateVehicleDeduction, calculateExpenseEstimate, validateScreeningStep, validateExpenseHousehold, classifyMeansTestResult, classifyMedianResult, getIncomeLookbackPeriod })', data);
 const standard = (state='California', date='2026-10-07') => h.getStandardsForState(state, date);
 const screening = { state: 'California', filingDate: '2026-10-07', county: '06037', filingType:'individual', householdSize:'1', expensePeople:'1', age65OrOlder:'0', residenceOwnership:'renter', debtsPrimarilyConsumer:'yes' };
 const deductions = { vehicleCountClaimed:'1', car1Status:'paidOff', car2Status:'paidOff' };
@@ -22,11 +22,13 @@ test('date periods select actual effective boundaries without expiring on the ve
   assert.equal(h.getIncomeLookbackPeriod('2026-07-15'),'01/01/2026 - 06/30/2026');
 });
 test('later planning estimates identify verification date and provisional status without invented figures',()=>{
-  const current=standard('California','2026-12-07'), later=standard('California','2027-04-01');
+  const current=standard('California','2026-12-24'), later=standard('California','2027-04-01');
   assert.equal(current.period.provisional,false);
   assert.equal(h.getPlanningEstimateMessage(current.period),'');
+  assert.equal(standard('California','2026-12-25').period.provisional,true);
   assert.equal(later.period.provisional,true);
-  assert.equal(later.period.verifiedAsOf,'2026-12-07');
+  assert.match(h.getPlanningEstimateMessage(later.period),/December 24, 2026/);
+  assert.equal(later.period.verifiedAsOf,'2026-12-24');
   assert.match(h.getPlanningEstimateMessage(later.period),/Provisional planning estimate/);
   assert.match(h.getPlanningEstimateMessage(later.period),/Tables and legal thresholds may change/);
   for(const key of ['national','health','median','counties']) assert.deepEqual(later[key],current[key]);
@@ -40,11 +42,41 @@ test('a verified announced successor takes effect only on its stated date',()=>{
   assert.equal(h.getTablePeriod('2026-11-01',periods).package,'test-announced-successor');
   assert.equal(h.getTablePeriod('2026-11-30',periods).package,'test-announced-successor');
 });
-test('April medians are preserved and historical Arizona differs; extra-person increments are dated',()=>{
-  const src=fs.readFileSync(path.join(root,'lib/means-test/stateMedianIncomeData.js'),'utf8').replace(/export /g,'');
-  const current=vm.runInNewContext(src+'\nSTATE_MEDIAN_INCOME');
-  assert.equal(Object.keys(current).length,50);
-  for(const [state,values] of Object.entries(current)) assert.deepEqual([...values],data.newMedian.values[state]);
+test('current income exports and both dated lookups match the archived USTP December table',()=>{
+  const html=fs.readFileSync(path.join(root,'tests/fixtures/means-test/20261201-median.txt'),'utf8');
+  const rows={};
+  for(const [row] of html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)) {
+    const cells=Array.from(row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi),
+      m=>m[1].replace(/<[^>]*>/g,'').replace(/&nbsp;|\s+/g,' ').trim());
+    if(cells.length!==5 || !cells.slice(1).every(v=>/^\$[\d,]+$/.test(v))) continue;
+    rows[cells[0]]=cells.slice(1).map(v=>Number(v.replace(/[$,]/g,'')));
+    if(cells[0]==='Wyoming') break; // The second table lists territories.
+  }
+  assert.equal(Object.keys(rows).length,51);
+  assert.deepEqual(h.STATE_MEDIAN_INCOME,rows);
+  assert.equal(h.MEDIAN_INCOME_EFFECTIVE_DATE,'December 1, 2026');
+  assert.match(html,/Add \$11,100 for each individual in excess of 4/);
+  assert.equal(h.ADDITIONAL_HOUSEHOLD_MEMBER_AMOUNT,11100);
+  for(const [state,amounts] of Object.entries(rows)) {
+    for(const size of [1,2,3,4,5,8]) {
+      const expected=amounts[Math.min(size,4)-1]+Math.max(0,size-4)*11100;
+      assert.equal(h.getStateMedianIncome(state,size),expected,state);
+      if(state!=='District of Columbia') {
+        assert.equal(h.getDatedMedianIncome(size,standard(state,'2026-12-24')),expected,state);
+      }
+    }
+  }
+  assert.equal(h.STATES.length,50);
+  assert.equal(standard('District of Columbia','2026-12-24'),null);
+  assert.equal(h.getStateMedianIncome('toString',2),null);
+  assert.equal(h.getStateMedianIncome('Arizona',1,'2026-02-30'),null);
+});
+test('the household helper preserves historical tables and dated extra-person increments',()=>{
+  for(const state of h.STATES) {
+    assert.deepEqual([...standard(state,'2026-04-01').median],data.newMedian.values[state]);
+  }
+  assert.equal(h.getStateMedianIncome('Arizona',5,'2026-11-30'),132274);
+  assert.equal(h.getStateMedianIncome('Arizona',5,'2026-12-01'),133132);
   assert.equal(h.getDatedMedianIncome(1,standard('Arizona','2026-03-31')),72039);
   assert.equal(h.getDatedMedianIncome(1,standard('Arizona','2026-04-01')),73935);
   assert.equal(h.getDatedMedianIncome(5,standard('Arizona')),121174+11100);
@@ -57,10 +89,10 @@ test('December median figures switch on December 1 while July expense figures st
   assert.deepEqual([...dec.median],[75555,90617,101269,122032]);
   assert.equal(h.getDatedMedianIncome(5,dec),133132);
   for(const key of ['national','health','counties']) assert.deepEqual(dec[key],nov[key]);
-  for(const [state,amounts] of Object.entries(data.decemberMedian.values)) {
-    assert.deepEqual([...standard(state,'2026-12-01').median],amounts);
+  for(const state of h.STATES) {
+    assert.deepEqual([...standard(state,'2026-12-01').median],data.decemberMedian.values[state]);
   }
-  assert.equal(Object.keys(data.decemberMedian.values).length,50);
+  assert.equal(Object.keys(data.decemberMedian.values).length,51);
   const classify=(state,date,size,income)=>h.classifyMedianResult({
     annualizedCurrentMonthlyIncome:income,
     stateMedianIncome:h.getDatedMedianIncome(size,standard(state,date))
@@ -83,7 +115,7 @@ test('both expense packages cover all 50 states with complete county and househo
     const bytes=fs.readFileSync(path.join(root,'tests/fixtures/means-test',source.file));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),source.sha256,source.file);
   }
-  for(const state of Object.keys(data.newMedian.values)) {
+  for(const state of h.STATES) {
     const s=standard(state);assert.equal(s.housingAvailable,true);assert(s.counties.length>0);
     assert(Number.isFinite(estimate({state,county:s.counties[0].id}, {}, s).totalDeductions));
   }
