@@ -1546,6 +1546,15 @@ export default function HomePage() {
 
                     <li className={classes.resourceItem}>
                       <Link
+                        href="/homestead-exemption-estimator"
+                        className={classes.link}
+                      >
+                        Homestead exemption estimator
+                      </Link>
+                    </li>
+
+                    <li className={classes.resourceItem}>
+                      <Link
                         href="/does-bankruptcy-stop-creditors"
                         className={classes.link}
                       >

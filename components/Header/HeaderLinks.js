@@ -172,6 +172,13 @@ export default function HeaderLinks(props) {
        >
         Chapter 13 Plan Payment Calculator
      </Link>,
+        <Link
+          href="/homestead-exemption-estimator"
+          key="Homestead Exemption Estimator"
+          className={classes.dropdownLink}
+        >
+          Homestead Exemption Estimator
+        </Link>,
      <Link
      href="/how-to-stop-wage-garnishment-in-arizona"
      key="How to Stop Wage garnishment in Arizona"
