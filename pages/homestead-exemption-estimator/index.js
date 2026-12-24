@@ -9,7 +9,8 @@ export default function HomesteadEstimatorPage() {
   return <>
     <Head>
       <title>Homestead Exemption Estimator | Yontz Law, PLLC</title>
-      <meta name="robots" content="noindex,follow" />
+      <meta name="description" content="Estimate how much home equity a bankruptcy homestead exemption may protect in your state. Check your share after mortgages and other liens." />
+      <link rel="canonical" href="https://www.phoenixazbankruptcyattorney.com/homestead-exemption-estimator" />
     </Head>
     <div className="homestead-nav">
       <Header brand="Yontz Law, PLLC." links={<HeaderLinks dropdownHoverColor="info" />} color="info" fixed />

@@ -191,7 +191,7 @@ function PaymentBreakdown({ totals, drivers, months }) {
 }
 
 function HomesteadSummary({ home, state }) {
-  const { rule, period, equity, limit, covered, excess, status, county, alternateLimit } = home;
+  const { rule, period, equity, limit, covered, excess, status, county, minimumLimit } = home;
   const federalOnly = period?.kind === 'federalOption';
   const basis = status === 'manual' ? 'Amount you entered' : status === 'none' ? 'No positive equity'
     : federalOnly ? 'Federal exemption' : [state, county].filter(Boolean).join(' · ');
@@ -200,15 +200,13 @@ function HomesteadSummary({ home, state }) {
       <strong>{basis}</strong>
       <dl className={styles.detailRows}>
         <div><dt>Your share of home equity</dt><dd>{currency(equity.owned)}</dd></div>
-        {period && <div><dt>Estimated exemption limit</dt><dd>{status === 'uncapped' ? 'No dollar cap' : currency(limit)}</dd></div>}
+        {period && <div><dt>{period.provisional ? 'Projected exemption limit' : 'Estimated exemption limit'}</dt><dd>{status === 'uncapped' ? 'No dollar cap' : minimumLimit ? 'At least ' + currency(minimumLimit) : currency(limit)}</dd></div>}
         <div><dt>Estimated protected equity</dt><dd>{currency(covered)}</dd></div>
         <div><dt>Home equity used in the liquidation test</dt><dd>{currency(excess)}</dd></div>
       </dl>
       {excess > 0 && <p>This amount can raise the minimum paid to unsecured creditors. It is not an extra monthly payment.</p>}
       {period && <>
         <p>{period.note ?? rule.note}</p>
-        {alternateLimit != null && alternateLimit !== limit &&
-          <p>Using December-to-December inflation gives a limit of {currency(alternateLimit)}. Confirm the adjustment before relying on this estimate.</p>}
         <p>{rule.citation} · {rule.sources.map((url, i) =>
           <React.Fragment key={url}>{i > 0 && ' · '}<a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}</p>
       </>}
@@ -237,7 +235,9 @@ function HomesteadFields({ form, select, number }) {
             return select(path, q.label, [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']]);
           })}
           {home.status === 'review' && <div className={styles.callout} role="status">
-            {home.error} Once you confirm how much is protected, choose “Enter an amount” above.
+            {home.error}{' '}
+            {home.period?.annualSource && <><a href={home.period.annualSource} target="_blank" rel="noreferrer">Check Washington’s annual county prices</a>.{' '}</>}
+            Once you confirm how much is protected, choose “Enter an amount” above.
           </div>}
         </>}
       </>}

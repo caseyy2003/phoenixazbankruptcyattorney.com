@@ -90,22 +90,32 @@ export const homesteadData = {
     },
     "CA": {
       "name": "California",
-      "citation": "Cal. Civ. Proc. Code § 704.730",
+      "citation": "Cal. Civ. Proc. Code § 704.730 and AB 2782, § 5 (Stats. 2026, ch. 640)",
       "sources": [
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=704.730.",
-        "https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf"
+        "https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf",
+        "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB2782",
+        "https://courts.ca.gov/system/files/file/2026-summary-court-related-legislation.pdf#page=17"
       ],
-      "note": "The § 704 estimate uses the prior year’s county median, subject to a floor and ceiling calculated from California’s annual average CPI-U with yearly rounding to $25. Verify the county figure and indexing method. The alternative § 703 system is not included.",
+      "note": "California uses the prior year’s county median for single-family homes, subject to a minimum and maximum. This estimate covers § 704 only.",
       "periods": [
         {
           "from": "2026-01-01",
           "through": "2026-12-31",
           "limit": null,
           "kind": "countyMedian",
-          "floor": 370650,
-          "ceiling": 741300,
-          "decemberFloor": 370975,
-          "decemberCeiling": 741925
+          "floor": 373175,
+          "ceiling": 746350,
+          "note": "This § 704 estimate uses the 2025 county median and the 2026 amounts stated in AB 2782. The amendment takes effect January 1, 2027. Confirm the applicable adjustment for a 2026 filing."
+        },
+        {
+          "from": "2027-01-01",
+          "through": "2027-06-30",
+          "limit": null,
+          "kind": "countyMedian",
+          "floor": 385775,
+          "ceiling": 771550,
+          "note": "This § 704 estimate uses the 2026 county median and the June-to-June California inflation adjustment. Use the full calendar year’s sales, not a monthly price."
         }
       ]
     },
@@ -219,13 +229,14 @@ export const homesteadData = {
       "name": "Hawaii",
       "citation": "Haw. Rev. Stat. § 651-92",
       "sources": [
-        "https://data.capitol.hawaii.gov/hrsarchive/hrs2025/Vol13_Ch0601-0676/HRS0651/HRS_0651-0092.htm"
+        "https://data.capitol.hawaii.gov/hrsarchive/hrs2025/Vol13_Ch0601-0676/HRS0651/HRS_0651-0092.htm",
+        "https://lrb.hawaii.gov/wp-content/uploads/2026_SupplementalInfo.pdf#page=41"
       ],
       "note": "Hawaii allows one exemption per parcel. This estimate uses the individual or head-of-family and age-based amount, as applicable.",
       "periods": [
         {
           "from": "2026-01-01",
-          "through": "2026-12-31",
+          "through": "2027-06-30",
           "limit": 20000,
           "higher": 30000
         }
@@ -509,17 +520,20 @@ export const homesteadData = {
       "name": "Montana",
       "citation": "Mont. Code § 70-32-104",
       "sources": [
-        "https://leg.mt.gov/bills/mca/title_0700/chapter_0320/part_0010/section_0040/0700-0320-0010-0040.html",
-        "https://extension-store.montana.edu/montguides/using-a-homestead-declaration-to-protect-your-home-from-creditors",
-        "https://revenue.mt.gov/taxes/miscellaneous/help-integrity-fee",
-        "https://www.findlaw.com/state/montana-law/montana-homestead-laws.html"
+        "https://mca.legmt.gov/bills/mca/title_0700/chapter_0320/part_0010/section_0040/0700-0320-0010-0040.html",
+        "https://revenue.mt.gov/taxes/miscellaneous/help-integrity-fee"
       ],
-      "note": "This estimate applies the annual 4% increase and drops cents after the final adjustment. Montana State University lists $1 less. Confirm the exact amount if that difference matters. Co-owners receive a proportional share.",
+      "note": "Montana increases its limit by 4% each year. This estimate uses the homestead amount identified by the Department of Revenue. Co-owners receive a proportional share.",
       "periods": [
         {
           "from": "2026-01-01",
           "through": "2026-12-31",
           "limit": 425828
+        },
+        {
+          "from": "2027-01-01",
+          "through": "2027-06-30",
+          "limit": 442862
         }
       ],
       "prorate": true,
@@ -843,8 +857,10 @@ export const homesteadData = {
       "name": "Utah",
       "citation": "Utah Code § 78B-5-503",
       "sources": [
+        "https://le.utah.gov/xcode/Title78B/Chapter5/78B-5-S503.html",
+        "https://auditor.utah.gov/audit-reports/data-and-statistics/",
         "https://storage.googleapis.com/wp-media-osa/05f9756f-homestead-exemption-value-2026final.pdf",
-        "https://law.justia.com/codes/utah/title-78b/chapter-5/part-5/section-503/"
+        "https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm"
       ],
       "note": "Utah adjusts this primary residence limit each January.",
       "periods": [
@@ -852,6 +868,13 @@ export const homesteadData = {
           "from": "2026-01-01",
           "through": "2026-12-31",
           "limit": 53700
+        },
+        {
+          "from": "2027-01-01",
+          "through": "2027-06-30",
+          "limit": 55600,
+          "provisional": true,
+          "note": "The 2027 Utah limit is a projection using the statutory formula and federal CPI data. Check the Utah State Auditor’s published figure before relying on it."
         }
       ],
       "land": "Is the home on no more than one acre used for the residence?"
@@ -893,7 +916,7 @@ export const homesteadData = {
         "https://app.leg.wa.gov/RCW/default.aspx?cite=6.13.030",
         "https://wcrer.be.uw.edu/wp-content/uploads/sites/60/2026/11/Washington-Housing-Market-Report-Q3-2026.pdf#page=17"
       ],
-      "note": "Washington uses the greater of $125,000 or the prior year’s county median. This estimate uses 2025 annual single-family prices from the Washington Center for Real Estate Research.",
+      "note": "Washington uses the higher of $125,000 or the prior calendar year’s county median price for a single-family home.",
       "periods": [
         {
           "from": "2026-01-01",
@@ -941,7 +964,17 @@ export const homesteadData = {
             "Whatcom": 620231,
             "Whitman": 334500,
             "Yakima": 354990
-          }
+          },
+          "note": "Washington uses the greater of $125,000 or the prior year’s county median. This estimate uses 2025 annual single-family prices from the Washington Center for Real Estate Research."
+        },
+        {
+          "from": "2027-01-01",
+          "through": "2027-06-30",
+          "kind": "pendingCounty",
+          "floor": 125000,
+          "limit": null,
+          "annualSource": "https://wcrer.be.uw.edu/housing-market-data-toolkit/annual-median-price/",
+          "note": "Washington protects at least $125,000 for a qualifying home. The actual limit may be higher. This estimate does not include the 2026 annual county prices yet."
         }
       ]
     },

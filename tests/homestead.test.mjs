@@ -58,7 +58,7 @@ test('adjustments only apply for supported dates', () => {
     assert.equal(estimate(state,{filingDate:prior}).limit,before);
     assert.equal(estimate(state,{filingDate:from}).limit,after);
   }
-  for (const filingDate of ['2026-02-30','2026-12-23Z','2027-01-01','']) review(estimate('CA',{filingDate}));
+  for (const filingDate of ['2026-02-30','2026-12-23Z','2027-07-01','']) review(estimate('CA',{filingDate}));
   review(estimate('VA',{filingDate:'2027-04-01'}));
 });
 test('county tiers and unavailable data', () => {
@@ -70,7 +70,7 @@ test('county tiers and unavailable data', () => {
   assert.equal(estimate('WA',{county:'Garfield'}).limit,229091);
   for (const county of ['unknown','toString','']) review(estimate('WA',{county}));
   review(estimate('CA'));
-  for (const [median,amount] of [[100000,370650],[550000,550000],[1400000,741300]]) {
+  for (const [median,amount] of [[100000,373175],[550000,550000],[1400000,746350]]) {
     assert.equal(estimate('CA',{median}).limit,amount);
   }
 });
@@ -160,16 +160,55 @@ test('all 39 Washington figures and the three NY tiers resolve without inventing
   review(estimate('NY',{county:'Queens',filingDate:'2027-04-01'}));
   review(estimate('WA',{county:'King',filingDate:'2027-01-01'}));
 });
-test('California CPI-U series, annually rounded to $25, and median clamp', () => {
-  const annual = [285315,297371,319224,331804,341951,352508];
-  const december = [287367,306109,323148,334395,344295,355343];
-  const adjusted = (series,base) => series.slice(1).reduce((a,n,i)=>Math.round(a*n/series[i]/25)*25,base);
-  for (const [base,median] of [[300000,'250,000'],[600000,'1,250,000']]) {
-    const result = estimate('CA',{median});
-    assert.equal(result.limit,adjusted(annual,base));
-    assert.equal(result.alternateLimit,adjusted(december,base));
+test('California uses AB 2782 baselines and the June CPI ratio with separate $25 rounding', () => {
+  for (const [base,median,adjusted] of [[373175,'250,000',385775],[746350,'1,250,000',771550]]) {
+    assert.equal(estimate('CA',{filingDate:'2026-12-31',median}).limit,base);
+    assert.equal(Math.round(base * 364969 / 353044 / 25) * 25, adjusted);
+    const jan = estimate('CA',{filingDate:'2027-01-01',median});
+    assert.equal(jan.limit,adjusted);
+    assert.equal(jan.covered,Math.min(adjusted,500000));
+    assert.equal(jan.excess,500000-jan.covered);
   }
-  const mid = estimate('CA',{median:'512,345.25'});
-  assert.equal(mid.limit,mid.alternateLimit);
+  assert.equal(estimate('CA',{median:'512,345.25',filingDate:'2027-01-01'}).limit,512345.25);
+  assert.match(homesteadQuestions(form('CA',{filingDate:'2027-01-01'})).find(q=>q.money).label,/2026/);
   review(estimate('CA',{median:'1,23'}));
+  review(estimate('CA',{filingDate:'2027-01-01'}));
+  review(estimate('CA',{filingDate:'2027-01-01',median:500000,recent:'yes'}));
+});
+
+test('January schedules for Hawaii, Montana and Utah use the correct effective dates', () => {
+  const jan = {filingDate:'2027-01-01'};
+  const dec = {filingDate:'2026-12-31'};
+  for (const date of [dec,jan]) {
+    assert.equal(estimate('HI',date).limit,20000);
+    assert.equal(estimate('HI',{...date,enhanced:'yes'}).limit,30000);
+  }
+  assert.equal(estimate('MT',dec).limit,425828);
+  assert.equal(estimate('MT',jan).limit,442862);
+  assert.equal(estimate('MT',{...jan,share:50}).limit,221431);
+  review(estimate('MT',{...jan,recorded:'no'}));
+  // BLS CPI-U, US city average, all items, unadjusted. Dec 2025 to Nov 2026.
+  const prices = [324054,325252,326785,330213,333020,335123,333952,333918,334980,336940,337511,336040];
+  const average = prices.reduce((a,b)=>a+b,0)/prices.length/1000;
+  assert.equal(Math.round(42000*average/251/100)*100,55600);
+  assert.equal(estimate('UT',dec).limit,53700);
+  assert.equal(estimate('UT',jan).limit,55600);
+  assert.equal(estimate('UT',jan).period.provisional,true);
+  review(estimate('UT',{...jan,land:'no'}));
+  for (const {code} of jurisdictions) assert.ok(getHomesteadRule(code,jan.filingDate).period,code);
+});
+
+test('Washington applies only its guaranteed minimum while annual county prices are pending', () => {
+  const jan = {filingDate:'2027-01-01',county:'King'};
+  assert.equal(estimate('WA',{...jan,filingDate:'2026-12-31'}).limit,940000);
+  const within = estimate('WA',{...jan,value:'225000'});
+  assert.equal(within.minimumLimit,125000);
+  assert.equal(within.limit,null);
+  assert.equal(within.excess,0);
+  assert.equal(within.covered,125000);
+  assert.equal(estimate('WA',{...jan,value:350000,share:50}).covered,125000);
+  review(estimate('WA',{...jan,value:'225000.01',median:940000}));
+  review(estimate('WA',{...jan,value:180000,domicile:'no'}));
+  review(estimate('WA',{...jan,value:180000,filingDate:'2027-07-01'}));
+  assert.ok(!homesteadQuestions(form('WA',jan)).some(q=>q.key==='county'));
 });

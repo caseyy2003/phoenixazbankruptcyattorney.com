@@ -415,3 +415,26 @@ test('editing the home or changing jurisdictions clears stale answers and manual
   az.primaryResidence.homeValue = '500000';
   assert.equal(result(az), null);
 });
+
+test('2027 plan payment uses the new schedules, including the Washington minimum and manual path', () => {
+  for (const [state,answers,amount] of [
+    ['California',{median:'310000'},385775],['Hawaii',{enhanced:'yes'},30000],
+    ['Utah',{land:'yes'},55600],['Montana',{recorded:'yes'},442862],
+  ]) {
+    const f = homeowner(state,{},answers);
+    f.filingDate = '2027-01-01';
+    assert.deepEqual(Object.keys(h.validateChapter13Step(2,f)),[],state);
+    const e = result(f);
+    assert.equal(e.drivers.homeNonExempt,500000-amount);
+    near(e.totals.requiredFeasiblePayment,(500000-amount)/36/.92);
+  }
+  const f = homeowner('Washington',{homeValue:'125000'},{county:'King'});
+  f.filingDate = '2027-01-01';
+  assert.equal(result(f).drivers.homeNonExempt,0);
+  f.primaryResidence.homeValue = '125000.01';
+  assert.match(h.validateChapter13Step(2,f)['primaryResidence.exemptAmount'],/2026 annual/);
+  assert.equal(result(f), null);
+  f.primaryResidence.exemptionMode = 'manual';
+  f.primaryResidence.exemptAmount = '125000.01';
+  assert.equal(result(f).drivers.homeNonExempt,0);
+});

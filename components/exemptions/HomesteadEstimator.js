@@ -123,19 +123,16 @@ function Result({result, input}) {
         <div style={{width:(100 * covered / equity.owned) + '%'}} />
       </div>}
       <dl>
-        <div><dt>{federalOnly ? 'Federal limit' : 'State or district limit'}</dt>
-          <dd>{status === 'uncapped' ? 'No dollar cap' : money(limit)}</dd></div>
+        <div><dt>{period.provisional ? 'Projected state limit' : federalOnly ? 'Federal limit' : 'State or district limit'}</dt>
+          <dd>{status === 'uncapped' ? 'No dollar cap' : result.minimumLimit ? 'At least ' + money(result.minimumLimit) : money(limit)}</dd></div>
         <div><dt>Equity above the limit</dt><dd>{money(excess)}</dd></div>
       </dl>
-      {result.alternateLimit && result.alternateLimit !== limit && <p>
-        Using December-to-December inflation instead would give a limit of {money(result.alternateLimit)}.
-        Confirm which adjustment applies before relying on the result.
-      </p>}
       <p>{equity.owned === 0 ? 'Your figures show no positive equity in your share of the home.'
         : excess > 0 ? 'Ask a bankruptcy attorney to review the amount above the limit. Selling costs and other exemptions may affect it.'
         : 'Your share fits within the estimated limit. This alone cannot tell you whether you can keep the home.'}</p>
     </>}
     {period && <p>{period.note ?? rule.note}</p>}
+    {period?.annualSource && <p><a href={period.annualSource} target="_blank" rel="noreferrer">Check Washington’s annual county prices</a></p>}
     <p>This estimate covers one owner and one home. It excludes selling costs, other exemptions and any decision about whether a lien can be removed. A homestead exemption does not cancel your mortgage.</p>
     <details>
       <summary>Sources and limits</summary>
