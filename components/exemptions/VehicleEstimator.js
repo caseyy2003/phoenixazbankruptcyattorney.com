@@ -228,18 +228,21 @@ export default function VehicleEstimator() {
     } else go(step + 1);
   }
   return <div className={styles.tool}>
-    <Banner />
-    {step === 0 && <div className={css.intro}>
-      <p>Your equity is what your vehicle is worth minus what you owe on it. Estimate how much of that equity you could protect in bankruptcy for up to two cars or trucks.</p>
-      <h2>How to use this estimator</h2>
-    </div>}
-    <ol className={step === 0 ? styles.steps + ' ' + css.guide : styles.steps}
-      aria-label={step === 0 ? 'Estimator instructions' : 'Progress'}>
-      {steps.map(({ label, instruction }, i) => <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
-        <span aria-hidden="true">{i + 1}</span>{label}
-        {step === 0 && <p>{instruction}</p>}
-      </li>)}
-    </ol>
+    <header id="vehicle-guide" className={css.guideHeader}>
+      <Banner />
+      <div className={css.intro}>
+        <p>Your equity is what your vehicle is worth minus what you owe on it. Estimate how much of that equity you could protect in bankruptcy for up to two cars or trucks.</p>
+        <h2 id="vehicle-instructions">How to use this estimator</h2>
+      </div>
+      <ol className={styles.steps + ' ' + css.guide} aria-labelledby="vehicle-instructions">
+        {steps.map(({ label, instruction }, i) => (
+          <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
+            <span aria-hidden="true">{i + 1}</span>{label}
+            <p>{instruction}</p>
+          </li>
+        ))}
+      </ol>
+    </header>
     <div className={styles.body}>
       <form className={styles.main} onSubmit={submit} noValidate autoComplete="off">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
