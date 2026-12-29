@@ -262,6 +262,10 @@ export default function PrivacyPolicyPage() {
                 .
               </small>
             </p>
+            <h2>
+              SMS Information
+            </h2>
+            <p>No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.</p>
           </GridItem>
         </GridContainer>
       </div>

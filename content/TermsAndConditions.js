@@ -4,7 +4,7 @@ import makeStyles from "@mui/styles/makeStyles";
 import dynamic from "next/dynamic";
 import GridContainer from "/components/Grid/GridContainer.js";
 import GridItem from "/components/Grid/GridItem.js";
-import Button from "/components/CustomButtons/Button.js";
+//import Button from "/components/CustomButtons/Button.js";
 import Link from "next/link";
 import sectionTextStyle from "/styles/jss/nextjs-material-kit-pro/pages/blogPostSections/sectionTextStyle.js";
 //import NextImage from "next/image";
@@ -256,15 +256,47 @@ export default function ArizonaBankrutpcyExemptions() {
   These Terms are governed by the laws of the State of Arizona, without regard to conflict-of-laws principles. Any dispute arising out of or relating to these Terms or the Site
   will be brought exclusively in state or federal courts located in Arizona, and you consent to personal jurisdiction and venue in Arizona.
 </p>
-
-<h2 className={classes.title}>11) Changes to These Terms</h2>
+<h2 className={classes.title}>
+   11.) SMS Terms and Conditions
+</h2>
+<p>
+<strong>SMS Messaging Terms & Compliance</strong>
+</p>
+<p>
+  <strong>Program Description:</strong> This messaging program sends appointment confirmation and reminder messages to customers who have booked an appointment with Yontz Law, PLLC. through our website at https://www.phoenixazbankruptcyattorney.com/, or via our scheduling forms, and have explicitly opted in to receive SMS notifications. Opt-in is collected via web forms with a dedicated checkbox for SMS consent. Messages include scheduling confirmations, appointment reminders, rescheduling updates, and customer support communications.
+  </p>
+  <p>
+  <strong>Cancellation Instructions:</strong> You can cancel the SMS service at any time. Simply text "STOP" to the same number that sent you messages. Upon sending "STOP," we will confirm your unsubscribe status via SMS. Following this confirmation, you will no longer receive SMS messages from us. To rejoin, sign up as you did initially, and we will resume sending SMS messages to you.
+  </p>
+ <p>
+  <strong>Support Information:</strong> If you experience issues with the messaging program, reply with the keyword "HELP" for more assistance, or reach out directly to help@ylglaw.com or call 888 during business hours.
+  </p>
+  <p>
+  <strong>Carrier Liability:</strong> Carriers are not liable for delayed or undelivered messages.
+  </p>
+  <p>
+  Message & Data Rates: Message and data rates may apply for messages sent to you from us and to us from you. Message frequency varies based on your service usage and appointment schedule. For questions about your text plan or data plan, contact your wireless provider.
+  </p>
+  <p>
+  Supported Carriers: Our SMS program works with all major U.S. wireless carriers, including AT&T, T-Mobile, Verizon, Sprint, and most regional carriers.
+  </p>
+<p>
+Age Restriction: You must be 18 years or older to participate in our SMS program.
+</p>
+ <p>
+ Privacy Policy: For privacy-related inquiries, please refer to our Privacy Policy at https://www.phoenixazbankruptcyattorney.com/privacy-policy
+ </p>
+  <p>
+  We comply with all applicable laws and regulations, including the Telephone Consumer Protection Act (TCPA) and CTIA guidelines, regarding the use of SMS communications
+  </p>
+<h2 className={classes.title}>12) Changes to These Terms</h2>
 
 <p>
   We may update these Terms from time to time. Changes are effective when posted on this page. Your continued use of the Site after changes are posted constitutes acceptance
   of the updated Terms.
 </p>
 
-<h2 className={classes.title}>12) Contact</h2>
+<h2 className={classes.title}>13) Contact</h2>
 
 <p>
   If you have questions about these Terms, you may contact:
