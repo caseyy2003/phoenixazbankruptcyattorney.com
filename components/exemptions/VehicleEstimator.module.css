@@ -33,6 +33,13 @@
   font:700 14px/26px "Roboto", Arial, sans-serif;
   text-align:center;
 }
+.page .calculator { max-width:900px; }
+@container home (min-width:781px) {
+  .page .calculator .masthead { padding:22px 28px 24px; }
+  .calculator .progress li { padding-block:13px; }
+  .calculator .layout { padding:26px 28px; gap:24px; }
+  .calculator .block { margin:17px 0; }
+}
 .page .bannerTitle {
   color:white;
   margin:7px 0 0;

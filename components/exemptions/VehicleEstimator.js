@@ -16,7 +16,7 @@ const today = () => {
 const dateLabel = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
 function Banner() {
   return (
-    <div className={styles.banner}>
+    <div className={styles.banner + ' ' + css.masthead}>
       <span>Yontz Law, PLLC.</span>
       <p className={css.bannerTitle}>Check your vehicle equity</p>
       <svg viewBox="0 0 430 145" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
@@ -214,16 +214,16 @@ export default function VehicleEstimator() {
       requestAnimationFrame(() => alert.current?.focus());
     } else go(step + 1);
   }
-  return <div className={styles.tool}>
+  return <div className={styles.tool + ' ' + css.calculator}>
     <Banner />
-    <ol className={styles.steps} aria-label="Estimator progress">
+    <ol className={styles.steps + ' ' + css.progress} aria-label="Estimator progress">
       {steps.map((label, i) => (
         <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
           <span aria-hidden="true">{i + 1}</span>{label}
         </li>
       ))}
     </ol>
-    <div className={styles.body}>
+    <div className={styles.body + ' ' + css.layout}>
       <form className={styles.main} onSubmit={submit} noValidate autoComplete="off">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         {step === 0 && <VehicleFields input={input} patch={patch} />}
