@@ -31,6 +31,14 @@ function ToolArt({ icon }) {
           <path d="m96 46 15 6v9q0 11-15 17-15-6-15-17v-9Z" fill="#ffd78e" />
           <path d="m90 61 5 5 8-10" />
         </>}
+        {icon === "car" && <>
+          <path d="M31 65v-8q0-5 7-7l9-2 11-17q2-4 9-4h19q6 0 10 6l12 15 9 4q5 2 5 8v5Z" fill="white" />
+          <path d="M56 47l9-14h10v14Zm25 0V33h6l12 14Z" fill="#deecf8" />
+          <path d="M32 57h9m71 0h8M75 52h-6" />
+          <circle cx="51" cy="66" r="11" fill="#ffd78e" />
+          <circle cx="101" cy="66" r="11" fill="#ffd78e" />
+          <path d="M50 66h2m48 0h2" strokeWidth="5" />
+        </>}
       </svg>
     </div>
   );
@@ -42,7 +50,7 @@ export default function ToolsPage() {
       path="/tools"
       label="Bankruptcy Tools"
       title="Free Bankruptcy Calculators and Tools"
-      description="Check your Chapter 7 means test, estimate a Chapter 13 plan payment or see how much home equity you may protect with Yontz Law’s free bankruptcy tools."
+      description="Check your Chapter 7 means test, estimate a Chapter 13 plan payment or see how much home or vehicle equity you may protect with Yontz Law’s free bankruptcy tools."
       intro="Start with the question you want to answer. Each tool shows you an estimate based on your information and the state you select."
       items={tools}
     >

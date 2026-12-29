@@ -179,6 +179,13 @@ export default function HeaderLinks(props) {
         >
           Homestead Exemption Estimator
         </Link>,
+        <Link
+          href="/vehicle-exemption-estimator"
+          key="Vehicle Exemption Estimator"
+          className={classes.dropdownLink}
+        >
+          Vehicle Exemption Estimator
+        </Link>,
      <Link
      href="/how-to-stop-wage-garnishment-in-arizona"
      key="How to Stop Wage garnishment in Arizona"

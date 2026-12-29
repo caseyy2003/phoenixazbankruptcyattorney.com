@@ -25,11 +25,14 @@ export const tools = [
     prepare: "Your home’s value, mortgage balances, other liens and ownership share.",
     action: "Check my home equity",
   },
-];
-
-export const plannedTools = [
   {
     title: "Vehicle Exemption Estimator",
+    href: "/vehicle-exemption-estimator",
+    icon: "car",
+    prepare: "Current vehicle values, loan payoff amounts and ownership shares.",
+    action: "Check my vehicle equity",
     description: "Estimate how much equity in a car or truck you may be able to protect in bankruptcy.",
   },
 ];
+
+export const plannedTools = [];

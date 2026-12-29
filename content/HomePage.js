@@ -1575,6 +1575,15 @@ export default function HomePage() {
 
                     <li className={classes.resourceItem}>
                       <Link
+                        href="/vehicle-exemption-estimator"
+                        className={classes.link}
+                      >
+                        Vehicle exemption estimator
+                      </Link>
+                    </li>
+
+                    <li className={classes.resourceItem}>
+                      <Link
                         href="/does-bankruptcy-stop-creditors"
                         className={classes.link}
                       >
