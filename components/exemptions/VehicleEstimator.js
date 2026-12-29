@@ -5,20 +5,7 @@ import Amount from './Amount';
 import styles from './HomesteadEstimator.module.css';
 import css from './VehicleEstimator.module.css';
 
-const steps = [
-  {
-    label: 'Your vehicles',
-    instruction: 'Enter each vehicle’s value, loan payoff and the percentage you own. Leave out leases.',
-  },
-  {
-    label: 'Exemption rules',
-    instruction: 'Answer any follow-up questions based on your state and filing date.',
-  },
-  {
-    label: 'Your estimate',
-    instruction: 'See how much equity may be protected and what could be at risk.',
-  },
-];
+const steps = ['Your vehicles', 'Exemption rules', 'Your estimate'];
 const money = n => n == null ? 'Pending' : n.toLocaleString('en-US', {
   style:'currency', currency:'USD', minimumFractionDigits:Number.isInteger(n) ? 0 : 2,
 });
@@ -31,7 +18,7 @@ function Banner() {
   return (
     <div className={styles.banner}>
       <span>Yontz Law, PLLC.</span>
-      <h1 className={css.pageTitle}>Vehicle Exemption Estimator</h1>
+      <p className={css.bannerTitle}>Check your vehicle equity</p>
       <svg viewBox="0 0 430 145" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
         <g fill="none" stroke="#ffd79b" strokeWidth=".8">
           <circle cx="318" cy="72" r="67" opacity=".18" />
@@ -228,21 +215,14 @@ export default function VehicleEstimator() {
     } else go(step + 1);
   }
   return <div className={styles.tool}>
-    <header id="vehicle-guide" className={css.guideHeader}>
-      <Banner />
-      <div className={css.intro}>
-        <p>Your equity is what your vehicle is worth minus what you owe on it. Estimate how much of that equity you could protect in bankruptcy for up to two cars or trucks.</p>
-        <h2 id="vehicle-instructions">How to use this estimator</h2>
-      </div>
-      <ol className={styles.steps + ' ' + css.guide} aria-labelledby="vehicle-instructions">
-        {steps.map(({ label, instruction }, i) => (
-          <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
-            <span aria-hidden="true">{i + 1}</span>{label}
-            <p>{instruction}</p>
-          </li>
-        ))}
-      </ol>
-    </header>
+    <Banner />
+    <ol className={styles.steps} aria-label="Estimator progress">
+      {steps.map((label, i) => (
+        <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
+          <span aria-hidden="true">{i + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
     <div className={styles.body}>
       <form className={styles.main} onSubmit={submit} noValidate autoComplete="off">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
