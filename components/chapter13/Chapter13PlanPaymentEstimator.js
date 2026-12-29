@@ -44,6 +44,7 @@ function CalculatorHeader() {
     <div className={styles.masthead}>
       <div className={styles.brand}>Yontz Law, PLLC.</div>
       <h2>Chapter 13 Plan Payment Calculator</h2>
+      <div className={styles.coverage}>All 50 states + Washington, D.C.</div>
       <svg className={styles.ridge} viewBox="0 0 430 128" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
         <g fill="none" stroke="#ffd19a" strokeWidth="0.7">
           <circle cx="322" cy="70" r="63" opacity=".17" />
@@ -92,7 +93,7 @@ function NumberField({ label, value, onChange, helper, error, integer = false, p
   );
 }
 
-function SelectField({ label, value, onChange, options, helper, path }) {
+function SelectField({ label, value, onChange, options, helper, path, error }) {
   if (Array.isArray(options[0]) && (options.length === 2 || options[2]?.[0] === 'unsure')) {
     return (
       <fieldset className={styles.field}>
@@ -112,12 +113,14 @@ function SelectField({ label, value, onChange, options, helper, path }) {
   return (
     <label className={styles.field}>
       <span className={styles.label}>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        required={path === 'state'} aria-invalid={error ? true : undefined}>
         {options.map((option) => {
           const [key, name] = Array.isArray(option) ? option : [option, option];
           return <option key={key} value={key}>{name}</option>;
         })}
       </select>
+      {error && <span className={styles.error}>{error}</span>}
       {helper && <span className={styles.hint}>{helper}</span>}
     </label>
   );
@@ -274,6 +277,12 @@ function Results({ estimate, data, resultRef }) {
       <div className={styles.amount}>
         <div>Estimated minimum plan payment</div>
         <strong>{currency(totals.requiredFeasiblePayment)}</strong> <span>/ month</span>
+        {estimate.missingProjectedIncome && (
+          <p className={styles.incomeWarning} role="note">
+            <strong>Your payment could be higher.</strong>{' '}
+            This estimate doesn’t include projected disposable income. That amount can differ from the cash left in your monthly budget.
+          </p>
+        )}
         {isAffordable && totals.probableUserPayment > totals.requiredFeasiblePayment &&
           <p>Under your entered budget, payments could reach {currency(totals.probableUserPayment)} per month.</p>}
       </div>
@@ -339,7 +348,7 @@ function Results({ estimate, data, resultRef }) {
   );
 }
 
-export default function Chapter13PlanPaymentEstimator() {
+export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(() => createInitialChapter13Form());
   const [errors, setErrors] = useState({});
@@ -364,6 +373,7 @@ export default function Chapter13PlanPaymentEstimator() {
     ? calculateChapter13Estimate(form) : null, [form, step]);
 
   function update(path, value) {
+    if (path === 'state') onStateChange?.(value);
     setForm((previous) => {
       const next = copy(previous);
       if (path === 'filingType' || path === 'householdSize') {
@@ -410,7 +420,7 @@ export default function Chapter13PlanPaymentEstimator() {
   const number = (path, label, helper, integer = false) => <NumberField key={path} path={path} label={label} helper={helper}
     value={getPath(form, path)} onChange={(v) => update(path, v)} error={errors[errorKey(path)]} integer={integer} />;
   const select = (path, label, options, helper) => <SelectField key={path} path={path} label={label} helper={helper} options={options}
-    value={getPath(form, path) ?? ''} onChange={(v) => update(path, v)} />;
+    value={getPath(form, path) ?? ''} onChange={(v) => update(path, v)} error={errors[errorKey(path)]} />;
   const yn = (path, label, helper) => select(path, label, [['no', 'No'], ['yes', 'Yes']], helper);
   const date = (path, label, helper, min, max) => <DateField key={path} path={path} label={label} helper={helper} min={min} max={max}
     value={getPath(form, path) ?? ''} onChange={(v) => update(path, v)} />;
@@ -443,12 +453,12 @@ export default function Chapter13PlanPaymentEstimator() {
 
   function renderStep() {
     const h = form.primaryResidence;
-    const azDefault = form.state === 'Arizona' && yes(h.behind) && yes(h.keepHome) && yes(h.hasMortgage);
+    const azDefault = form.state === 'Arizona' && yes(h.ownsHome) && yes(h.behind) && yes(h.keepHome) && yes(h.hasMortgage);
     const requiredConduit = azDefault && !yes(h.courtApprovedDirect);
     switch (step) {
       case 0: return <>
         <div className={styles.pair}>
-          {select('state', 'What state do you live in?', MEDIAN_STATES)}
+          {select('state', 'What state do you live in?', [['', 'Select your state'], ...MEDIAN_STATES])}
           {date('filingDate', 'Expected bankruptcy filing date', 'This date determines which income and homestead rules we use.', SUPPORTED_FROM)}
         </div>
         {select('filingType', 'Will your spouse be filing bankruptcy with you?', [['individual', 'No, I am filing on my own'], ['joint', 'Yes, we are filing together']])}
@@ -583,7 +593,8 @@ export default function Chapter13PlanPaymentEstimator() {
       case 7: return <>
         {number('attorneyAndTrustee.totalAttorneyFees', 'Estimated total attorney fees for the Chapter 13 case', 'Default example is $4,500. Change this to your local estimate.')}
         {number('attorneyAndTrustee.paidBeforeFiling', 'Attorney fees already paid before filing')}
-        {number('attorneyAndTrustee.trusteePercent', 'Estimated Chapter 13 trustee percentage fee', 'Trustee rates vary and can change. Enter 0–10%. The Arizona defaulted-home conduit reserve uses 10% separately.')}
+        {number('attorneyAndTrustee.trusteePercent', 'Estimated Chapter 13 trustee percentage fee',
+          <>Trustee rates vary and can change. Enter 0–10%.{requiredConduit && ' The Arizona defaulted-home conduit reserve uses 10% separately.'}</>)}
       </>;
       case 8: {
         const real = getRealEstateTreatment(form);
@@ -622,6 +633,14 @@ export default function Chapter13PlanPaymentEstimator() {
     popup.print();
   }
 
+  function startOver() {
+    const initial = createInitialChapter13Form(localDate());
+    setForm(initial);
+    onStateChange?.(initial.state);
+    setErrors({});
+    setStep(0);
+  }
+
   function continueStep() {
     const stepErrors = validateChapter13Step(step, form);
     if (Object.keys(stepErrors).length) { setErrors(stepErrors); return; }
@@ -654,12 +673,12 @@ export default function Chapter13PlanPaymentEstimator() {
             {step > 0 && <button type="button" onClick={() => { setErrors({}); setStep((previous) => previous - 1); }} className={styles.back}>Back</button>}
             {step < STEP_TITLES.length - 1
               ? <button type="button" onClick={continueStep} className={styles.next}>Continue</button>
-              : <button type="button" onClick={() => { setForm(createInitialChapter13Form(localDate())); setErrors({}); setStep(0); }} className={styles.secondary}>Start over</button>}
+              : <button type="button" onClick={startOver} className={styles.secondary}>Start over</button>}
           </div>
         </div>
       </div>
       <div className={styles.footer}>
-        <span>Educational estimate only. Not legal advice.</span>
+        <span>Educational estimate only. Not legal advice. This calculator is available nationwide. Yontz Law provides legal services in Arizona.</span>
         {standards && <span>Median income data: <a href={standards.source} target="_blank" rel="noreferrer">{standards.period.medianEffective}</a></span>}
       </div>
     </section>

@@ -15,6 +15,7 @@ const h = vm.runInNewContext(source + '\n({ getMedianForState, MEDIAN_STATES, cr
 const near = (actual, expected, tolerance = 0.01) => assert(Math.abs(actual - expected) <= tolerance, `Expected ${expected}, received ${actual}`);
 const form = (date = '2026-12-23') => {
   const f = h.createInitialChapter13Form(date);
+  f.state = 'Arizona';
   Object.assign(f, { currentMonthlyIncome: '3000', netMonthlyIncome: '4000', budgetConfirmed: true });
   Object.assign(f.attorneyAndTrustee, { totalAttorneyFees: '0', paidBeforeFiling: '0', trusteePercent: '8' });
   f.taxes.unsecuredNonpriorityDebtAmount = '0';
@@ -24,6 +25,45 @@ const form = (date = '2026-12-23') => {
 const vehicle = (overrides = {}) => ({ ...h.newVehicle(), value: '12000', owed: '20000', planInterestRate: '6', purchaseMoneyPersonalUse: 'yes', debtDate: '2026-01-01', ...overrides });
 const attachVehicle = (f, v = vehicle()) => { f.vehicles.vehicleCount = '1'; f.vehicles.items = [v]; return f; };
 const result = (f) => h.calculateChapter13Estimate(f);
+
+test('a new or restarted plan requires a state before selecting a median or estimating a payment', () => {
+  const f = h.createInitialChapter13Form('2026-12-23');
+  f.currentMonthlyIncome = '7000';
+  assert.equal(f.state, '');
+  for (const state of ['', 'unknown']) {
+    f.state = state;
+    const errors = h.validateChapter13Step(0, f);
+    assert.equal(errors.state, 'Select your state.');
+    assert.equal(errors.filingDate, undefined);
+    assert.equal(h.determinePlanTerm(f).commitmentMonths, null);
+    assert.equal(result(f), null);
+  }
+  for (const state of h.MEDIAN_STATES) {
+    f.state = state;
+    assert.equal(Object.keys(h.validateChapter13Step(0, f)).length, 0, state);
+  }
+  f.state = 'Arizona';
+  assert.equal(h.determinePlanTerm(f).commitmentMonths, 60);
+  f.state = 'District of Columbia';
+  assert.equal(h.determinePlanTerm(f).commitmentMonths, 36);
+  f.filingDate = '';
+  assert.ok(h.validateChapter13Step(0, f).filingDate);
+});
+
+test('the payment warning distinguishes a missing projected distribution from an explicit zero', () => {
+  const f = form();
+  f.taxes.unsecuredNonpriorityDebtAmount = '36000';
+  for (const income of ['3000', '9000']) {
+    f.currentMonthlyIncome = income;
+    for (const value of ['', '0', 0, '200', '', null, undefined]) {
+      f.budget.projectedUnsecuredMonthly = value;
+      const estimate = result(f);
+      assert.equal(estimate.missingProjectedIncome, value === '' || value == null);
+      assert.equal(estimate.totals.requiredUnsecuredPayment,
+        value === '200' ? 200 * estimate.planTerm.planLengthMonths : 0);
+    }
+  }
+});
 
 test('all 50 states and DC use the applicable filing-date table and extra person increment', () => {
   assert.equal(h.MEDIAN_STATES.length, 51);
@@ -276,6 +316,7 @@ test('validation requires essential answers, ignores hidden fields, rejects inva
 
 test('filing choice seeds household size at one or two and preserves an intentional larger household', () => {
   let f = h.createInitialChapter13Form('2026-12-23');
+  f.state = 'Texas';
   assert.equal(f.filingType, 'individual');
   assert.equal(f.householdSize, '1');
   assert.equal(f.requestedMonths, undefined);

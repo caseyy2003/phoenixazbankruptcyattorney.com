@@ -55,6 +55,7 @@
   margin-bottom: 8px;
 }
 .brand::before { content: ''; height: 2px; width: 24px; background: currentColor; }
+.coverage { margin-top: 8px; color: #dceafa; font-size: 14px; font-weight: 500; max-width: 68%; text-wrap: balance; }
 .calculator h2 { font-size: clamp(22px, 3.2cqi, 30px); line-height: 1.22; font-weight: 650; letter-spacing: -.035em; max-width: 77%; text-wrap: balance; }
 .layout { display: grid; grid-template-columns: 25% minmax(0, 1fr); scroll-margin-top: 80px; }
 .rail { padding: 30px 14px; background: #f6f9fc; border-right: 1px solid var(--line); }
@@ -142,6 +143,7 @@
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .field select, .field input[type="date"] { display: block; max-width: 100%; text-overflow: ellipsis; }
+.field select[aria-invalid="true"] { border-color: #a12124; }
 .calculator .inputBox { display: flex; align-items: center; gap: 9px; padding-block: 0; cursor: text; }
 .inputBox span { flex: none; font-size: 14px; color: var(--muted); }
 .calculator .inputBox input { display: block; width: 100%; min-width: 0; background: transparent; outline: none; border: none; padding: 10px 0; box-shadow: none; font-weight: 500; }
@@ -199,6 +201,7 @@
 .back::before { content: '←'; }
 .next::after { content: '→'; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; font-size: 12px; background: #fbfcfe; color: #536880; padding: 15px 26px; border-radius: 0 0 19px 19px; border-top: 1px solid var(--line); }
+.footer > span:first-child { flex: 1 1 310px; max-width: 64ch; }
 
 /* Results */
 .results { font-variant-numeric: tabular-nums; }
@@ -206,6 +209,15 @@
 .amount > div, .amount > span { font-size: 14px; color: #d3e4f5; }
 .amount > strong { display: inline-block; max-width: 100%; font-size: clamp(30px, 4.8cqi, 44px); font-weight: 650; line-height: 1.2; letter-spacing: -.04em; margin: 5px 0; }
 .calculator .amount p { font-size: 14px; color: #dfedfb; margin-top: 5px; }
+.calculator .amount .incomeWarning {
+  margin: 12px 0;
+  padding: 12px 14px;
+  color: #603e08;
+  background: #fff5df;
+  border-left: 4px solid #edb552;
+  border-radius: 6px;
+}
+.incomeWarning strong { display: block; font-weight: 650; margin-bottom: 3px; }
 .results .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0; gap: 14px; }
 .metrics > div { background: #f6f9fd; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; gap: 4px; }
 .metrics dt { color: var(--muted); font-size: 13px; }
@@ -249,6 +261,7 @@
   .rail progress { margin: 8px 0 0; width: 100%; }
   .calculator .rail ol { display: none; }
   .footer { justify-content: center; padding: 14px 16px; font-size: 12px; }
+  .footer > span:first-child { flex-basis: 100%; text-align: center; }
   .calculator h2 { max-width: 68%; }
   .ridge { width: 48%; mask-image: linear-gradient(90deg, transparent, #000 50%); }
   .calculator .main { padding: 23px 22px; }
@@ -258,6 +271,7 @@
   .calculator .masthead { padding: 21px 18px 23px; }
   .calculator .pair { grid-template-columns: minmax(0,1fr); }
   .brand { font-size: 10px; }
+  .coverage { font-size: 13px; }
   .calculator h2 { font-size: 21px; max-width: 68%; }
   .ridge { width: 51%; height: 85%; right: -24px; }
   .calculator .main { padding: 22px 17px; }
@@ -290,7 +304,7 @@
   .calculator { border: 0; box-shadow: none; }
   .rail, .navigation, .printActions, .ridge { display: none; }
   .layout { display: block; }
-  .calculator .masthead, .calculator .brand, .amount, .amount > :is(div, span, p) { color: #102e50; background: transparent; }
+  .calculator .masthead, .calculator .brand, .calculator .coverage, .amount, .amount > :is(div, span, p) { color: #102e50; background: transparent; }
   .breakdown, .metrics, .amount, .status, .detailRows > div { break-inside: avoid; }
 }
 
