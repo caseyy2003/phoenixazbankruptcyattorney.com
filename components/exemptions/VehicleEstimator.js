@@ -5,7 +5,20 @@ import Amount from './Amount';
 import styles from './HomesteadEstimator.module.css';
 import css from './VehicleEstimator.module.css';
 
-const steps = ['Your vehicles', 'Exemption rules', 'Your estimate'];
+const steps = [
+  {
+    label: 'Your vehicles',
+    instruction: 'Enter each vehicle’s value, loan payoff and the percentage you own. Leave out leases.',
+  },
+  {
+    label: 'Exemption rules',
+    instruction: 'Answer any follow-up questions based on your state and filing date.',
+  },
+  {
+    label: 'Your estimate',
+    instruction: 'See how much equity may be protected and what could be at risk.',
+  },
+];
 const money = n => n == null ? 'Pending' : n.toLocaleString('en-US', {
   style:'currency', currency:'USD', minimumFractionDigits:Number.isInteger(n) ? 0 : 2,
 });
@@ -68,7 +81,6 @@ function VehicleFields({ input, patch }) {
     patch({ cars: cars.map((c, i) => i === index ? { ...c, [key]: value } : c) });
   }
   return <>
-    <p>See how much of your car’s value is left after loans and how much a bankruptcy exemption may protect. Use one or two personal cars or trucks you own. Leave out leases.</p>
     <div className={styles.fields}>
       <Select label="What state do you live in?" value={state}
         options={Object.fromEntries(Object.entries(data.states).map(([key, r]) => [key, r.name]))}
@@ -217,9 +229,15 @@ export default function VehicleEstimator() {
   }
   return <div className={styles.tool}>
     <Banner />
-    <ol className={styles.steps} aria-label="Progress">
-      {steps.map((label, i) => <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
-        <span>{i + 1}</span>{label}
+    {step === 0 && <div className={css.intro}>
+      <p>Your equity is what your vehicle is worth minus what you owe on it. Estimate how much of that equity you could protect in bankruptcy for up to two cars or trucks.</p>
+      <h2>How to use this estimator</h2>
+    </div>}
+    <ol className={step === 0 ? styles.steps + ' ' + css.guide : styles.steps}
+      aria-label={step === 0 ? 'Estimator instructions' : 'Progress'}>
+      {steps.map(({ label, instruction }, i) => <li key={label} aria-current={step === i ? 'step' : undefined} data-done={step > i}>
+        <span aria-hidden="true">{i + 1}</span>{label}
+        {step === 0 && <p>{instruction}</p>}
       </li>)}
     </ol>
     <div className={styles.body}>
