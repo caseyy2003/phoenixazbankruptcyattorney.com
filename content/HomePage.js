@@ -294,6 +294,23 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: 1.5,
   },
 
+  directoryLink: {
+    display: "inline-block",
+    marginTop: 24,
+    padding: "12px 22px",
+    color: "#123a60",
+    border: "1px solid #92a9bb",
+    borderRadius: 8,
+    fontWeight: 600,
+    lineHeight: 1.4,
+    "&:hover, &:focus-visible": {
+      background: "#ecf4fb",
+      color: "#0c4579",
+      textDecoration: "underline",
+      textUnderlineOffset: "4px",
+    },
+  },
+
   link: {
     color: "#07589f",
     fontWeight: 600,
@@ -1102,6 +1119,9 @@ export default function HomePage() {
                   </p>
                 </article>
               </div>
+              <Link href="/services" className={classes.directoryLink}>
+                View All Bankruptcy Services <span aria-hidden="true">→</span>
+              </Link>
             </section>
 
             <section
@@ -1573,6 +1593,10 @@ export default function HomePage() {
                   </ul>
                 </div>
               </div>
+
+              <Link href="/tools" className={classes.directoryLink}>
+                View All Bankruptcy Tools <span aria-hidden="true">→</span>
+              </Link>
 
               <aside
                 className={classes.warningPanel}

@@ -14,6 +14,15 @@ import styles from "/styles/jss/nextjs-material-kit-pro/components/footerStyle.j
 
 const useStyles = makeStyles(styles);
 
+const footerLinks = [
+  ["/about-us", "About Us"],
+  ["/services", "Services"],
+  ["/tools", "Bankruptcy Tools"],
+  ["/privacy-policy", "Privacy Policy"],
+  ["/editorial-policy", "Editorial Policy"],
+  ["/terms-and-conditions", "Terms & Conditions"],
+];
+
 export default function Footer(props) {
   const { children, content, theme, big, className } = props;
   const classes = useStyles();
@@ -41,6 +50,16 @@ export default function Footer(props) {
           " "
         )}
         {content}
+        <nav aria-label="Footer" style={{
+          display: "flex", flexWrap: "wrap", justifyContent: "center",
+          gap: "0 22px", margin: "8px 0", fontSize: "0.95rem",
+        }}>
+          {footerLinks.map(([href, label]) => (
+            <a key={href} href={href} style={{ color: "inherit", padding: "10px 0", textUnderlineOffset: "4px" }}>
+              {label}
+            </a>
+          ))}
+        </nav>
         <div className={classes.clearFix} />
       </div>
     </footer>

@@ -62,6 +62,7 @@ export default function PerfPageLayout({
   title,
   description,
   canonical,
+  compact = false,
   contentOverlap = true,
   hero = {
     srcWebp: "",
@@ -124,13 +125,13 @@ export default function PerfPageLayout({
         brand="Yontz Law, PLLC."
         links={<HeaderLinks dropdownHoverColor="info" />}
         fixed
-        color="transparent"
-        changeColorOnScroll={{ height: 300, color: "info" }}
+        color={compact ? "white" : "transparent"}
+        changeColorOnScroll={compact ? undefined : { height: 300, color: "info" }}
         {...restHeaderProps}
       />
 
       {/* HERO */}
-      <section className={classes.heroRoot} style={heroBgStyle}>
+      {!compact && <section className={classes.heroRoot} style={heroBgStyle}>
         {heroSrc && !hero.useBg && (
           <>
             {hero.usePlainImg ? (
@@ -172,16 +173,16 @@ export default function PerfPageLayout({
           {hero.subHeadline && <h4>{hero.subHeadline}</h4>}
           {hero.cta}
         </div>
-      </section>
+      </section>}
 
       {/* Main body */}
-      <div
+      {compact ? children : <div
         className={classNames(classes.main, classes.mainRaised, {
           [classes.contentLift]: contentOverlap,
         })}
       >
         <div className={classes.container}>{children}</div>
-      </div>
+      </div>}
 
       <Footer
         theme="white"
@@ -225,24 +226,6 @@ export default function PerfPageLayout({
               The content on this site is informational only and not legal advice. Always consult with a qualified
               Arizona bankruptcy attorney directly for legal guidance Absent a written fee agreement, no attorney-client
               relationship is created.
-            </div>
-
-            <div style={{ marginTop: "0.5rem" }}>
-              <a href="/about-us" style={{ margin: "0 10px", color: "#555", textDecoration: "none" }}>
-                About Us
-              </a>
-              {" | "}
-              <a href="/privacy-policy" style={{ margin: "0 10px", color: "#555", textDecoration: "none" }}>
-                Privacy Policy
-              </a>
-              {" | "}
-              <a href="/editorial-policy" style={{ margin: "0 10px", color: "#555", textDecoration: "none" }}>
-                Editorial Policy
-              </a>
-              {" | "}
-              <a href="/terms-and-conditions" style={{ margin: "0 10px", color: "#555", textDecoration: "none" }}>
-                Terms & Conditions
-              </a>
             </div>
           </div>
         }
