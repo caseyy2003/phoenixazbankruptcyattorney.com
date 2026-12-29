@@ -8,6 +8,13 @@ import Chapter13PlanPaymentEstimator from 'components/chapter13/Chapter13PlanPay
 import Link from 'next/link';
 const useStyles = makeStyles(() => ({
   ...sectionTextStyle,
+  updated: {
+    display: 'block',
+    color: '#526981',
+    fontSize: '0.95rem',
+    fontWeight: 500,
+    marginBottom: '1.25rem',
+  },
   callout: {
     background: '#fff',
     border: '1px solid #e5e5e5',
@@ -17,7 +24,7 @@ const useStyles = makeStyles(() => ({
   },
 }));
 
-export default function Chapter13PlanEstimatorPageContent() {
+export default function Chapter13PlanEstimatorPageContent({ modifiedISO }) {
   const classes = useStyles();
 
   return (
@@ -25,9 +32,14 @@ export default function Chapter13PlanEstimatorPageContent() {
       <GridContainer justifyContent="center">
         <GridItem xs={12} sm={10} md={10}>
           <h1 className={classes.title}>Chapter 13 Plan Payment Calculator</h1>
-          
+          <time className={classes.updated} dateTime={modifiedISO} itemProp="dateModified">
+            Last updated{' '}
+            {new Date(modifiedISO).toLocaleDateString('en-US', {
+              dateStyle: 'long',
+              timeZone: 'America/Phoenix',
+            })}
+          </time>
 
-          
 <p>If you are thinking about filing chapter 13 as a way to get your finances in order and want to get an idea of what your plan payments might be, we created the chapter 13 plan payment calculator below to help you out. You should use this tool as an educational resource, and not a final determination of what your payments will be in <Link
         href="/chapter-13-bankruptcy-arizona"
         style={{ color: "#0656d3", textDecoration: "underline" }}

@@ -11,7 +11,7 @@ const SITE_URL = "https://www.phoenixazbankruptcyattorney.com";
 const PAGE_URL = "https://www.phoenixazbankruptcyattorney.com/chapter-13-plan-payment-calculator";
 
 const PUBLISHED_ISO = "2026-04-24T00:00:00-07:00";
-const MODIFIED_ISO = "2026-04-24T00:00:00-07:00";
+const MODIFIED_ISO = "2026-12-29T00:00:00-07:00";
 
 const HERO_WEBP = "/img/bankruptcy-technical-topic.webp";
 const HERO_JPG = "/img/bankruptcy-technical-topic.jpg";
@@ -254,7 +254,7 @@ export default function Chapter13PlanPaymentCalculatorPage() {
     
 
       {/* ---------- Page content ---------- */}
-      <Chapter13PlanEstimatorPageContent />
+      <Chapter13PlanEstimatorPageContent modifiedISO={MODIFIED_ISO} />
       <AzAreas />
     </PerfPageLayout>
     
