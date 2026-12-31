@@ -21,7 +21,7 @@ function Banner() {
   return (
     <div className={styles.banner}>
       <span>Yontz Law, PLLC.</span>
-      <h1>Homestead Exemption Estimator</h1>
+      <p className={styles.bannerTitle}>Check your home equity</p>
       <svg viewBox="0 0 430 145" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
         <g fill="none" stroke="#ffd79b" strokeWidth=".8">
           <circle cx="318" cy="72" r="67" opacity=".18" />
