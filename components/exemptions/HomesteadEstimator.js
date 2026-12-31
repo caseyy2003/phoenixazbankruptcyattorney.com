@@ -35,7 +35,6 @@ function Banner() {
           <path d="M0 144l142-21 34-7 68 13 50-8 57 3 79-21v42H0Z"/>
           <path d="M245 127V99l26-20 26 20v-8h37v34Z"/>
           <path d="M237 102l34-28h42l29 24h-48l-23-18-30 25Z"/>
-          <path d="M380 122V91q-13 0-13-10V68a2 2 0 0 1 5 0v10q0 7 8 7V54a3 3 0 0 1 6 0v39q8 0 8-7V74a2 2 0 0 1 5 0v12q0 13-13 13v22Z"/>
         </g>
         <path fill="#ffcf91" d="M255 103h7v9h-7Zm12 0h7v9h-7Zm35 0h9v10h-9Zm13 0h9v10h-9Z"/>
       </svg>
@@ -213,6 +212,11 @@ export default function HomesteadEstimator() {
       </div>
       <Ledger equity={equity} />
     </div>
-    <div className={styles.foot}>For education only. This estimate is not legal advice or a prediction of what a trustee will do.</div>
+    <div className={styles.foot}>
+      <strong>Disclaimer</strong>
+      This tool is for educational purposes only. It does not provide legal advice.
+      Do not rely on this estimate to decide whether to file for bankruptcy or whether you can keep your home.
+      Ask a bankruptcy attorney in your area to review your situation before you act.
+    </div>
   </section>;
 }
