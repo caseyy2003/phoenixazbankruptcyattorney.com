@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data/means-test', name + '.json'), 'utf8'));
 const context = { oldMedian: json('20251101-median'), newMedian: json('20260401-median'), decemberMedian: json('20261201-median') };
 test.before(async () => {
-  Object.assign(context, await import('../lib/chapter13/homestead.mjs'));
+  Object.assign(context, await import('../lib/chapter13/homestead.mjs'), await import('../lib/chapter13/vehicles.mjs'));
 });
 const files = ['means-test/tablePeriods', 'means-test/medianRepository', 'chapter13/estimatorSchema', 'chapter13/calculations', 'chapter13/validation'];
 const source = files.map(name => fs.readFileSync(path.join(root, 'lib', name + '.js'), 'utf8').replace(/^import[\s\S]*?from ['"][^'"]+['"];?/gm, '').replace(/export /g, '')).join('\n');
@@ -212,6 +212,7 @@ test('direct payments reduce budget, negative cash flow and shortfalls remain vi
 
 test('liquidation floor includes primary home, paid-off vehicles, ownership share and priority costs, capped at remaining unsecured debt', () => {
   const f = attachVehicle(form(), vehicle({ hasLoan: 'no', value: '25000', exemptAmount: '16500' }));
+  f.vehicles.exemptionMode = 'manual';
   Object.assign(f.primaryResidence, { ownsHome: 'yes', exemptionMode: 'manual', hasMortgage: 'yes', homeValue: '700000', mortgage1Owed: '150000', exemptAmount: '437600', ownershipPercent: '100', monthlyMortgagePayment: '1500' });
   f.taxes.unsecuredNonpriorityDebtAmount = '100000';
   f.otherAssets.liquidationCosts = '5000';
@@ -305,6 +306,7 @@ test('validation requires essential answers, ignores hidden fields, rejects inva
   assert(h.validateChapter13Step(1, f).netMonthlyIncome);
   f.netMonthlyIncome = '4000';
   attachVehicle(f, vehicle({ owed: '5000', value: '12000', exemptAmount: '', planInterestRate: '' }));
+  f.vehicles.exemptionMode = 'manual';
   assert(h.validateChapter13Step(4, f)['vehicle.0.exemptAmount']);
   assert(h.validateChapter13Step(4, f)['vehicle.0.planInterestRate']);
   f.vehicles.items[0].exemptAmount = '7000';
@@ -492,4 +494,173 @@ test('2027 plan payment uses the new schedules, including the Washington minimum
   f.primaryResidence.exemptionMode = 'manual';
   f.primaryResidence.exemptAmount = '125000.01';
   assert.equal(result(f).drivers.homeNonExempt,0);
+});
+
+function autoVehicles(state, items, answers = {}, date = '2026-12-31') {
+  const f = form(date);
+  f.state = state;
+  f.taxes.unsecuredNonpriorityDebtAmount = '100000';
+  Object.assign(f.vehicles, { vehicleCount: String(items.length), items, residency: 'yes', answers });
+  return f;
+}
+const ownedCar = (value, overrides = {}) => vehicle({ value, hasLoan: 'no', ...overrides });
+
+test('all states and DC use the standalone vehicle engine and apply only uncovered cents', async () => {
+  const { vehicleData } = await import('../data/exemptions/vehicle.mjs');
+  const { getVehicleRule, vehicleQuestions, estimateVehicle } = await import('../lib/exemptions/vehicle.mjs');
+  assert.equal(Object.keys(vehicleData.states).length, 51);
+  for (const [state, local] of Object.entries(vehicleData.states)) {
+    assert.ok(h.MEDIAN_STATES.includes(local.name));
+    for (const system of local.federalChoice ? ['state', 'federal'] : ['state']) {
+      const f = autoVehicles(local.name, [ownedCar('41000.03', { otherLiens: '1000.01', wholesaleValue: '41000.03' })]);
+      f.vehicles.system = system;
+      const input = { state, date: f.filingDate, system, joint: false, residency: 'yes',
+        cars: [{ value: '41000.03', payoff: '1000.01', share: 100 }], answers: f.vehicles.answers };
+      const rule = getVehicleRule(state, input.date, system);
+      for (const q of vehicleQuestions(rule, input)) {
+        input.answers[q.key] = q.options
+          ? (['eligible', 'necessary'].includes(q.key) ? 'yes' : q.options.no ? 'no' : Object.keys(q.options)[0])
+          : '100';
+      }
+      const expected = estimateVehicle(input);
+      const e = result(f);
+      if (state === 'AR' && system === 'state') {
+        assert.ok(expected.review);
+        assert.equal(e, null);
+        continue;
+      }
+      assert.deepEqual(Object.keys(h.validateChapter13Step(4, f)), [], state);
+      assert.equal(e.drivers.vehicleEquity, expected.uncovered / 100, state);
+      assert.equal(e.drivers.vehicleExemptions.protected, expected.protected, state);
+      assert.equal(e.drivers.bestInterestFloor, expected.uncovered / 100, state);
+    }
+  }
+});
+
+test('AZ protected equity changes the unsecured minimum and monthly estimate, not secured payments', () => {
+  const f = autoVehicles('Arizona', [vehicle({ value: '35000.03', owed: '9000.02', otherLiens: '1000',
+    exemptAmount: '99999', planInterestRate: '0' })], { enhanced0: 'no' });
+  const e = result(f);
+  assert.equal(e.drivers.vehicleEquity, 8500.01);
+  assert.equal(e.drivers.vehicleSecuredTreatment, 9000.02);
+  near(e.totals.requiredFeasiblePayment, (9000.02 + 8500.01) / 36 / .92);
+  near(e.totals.estimatedMonthlyAt60, (9000.02 + 8500.01) / 60 / .92);
+  f.filingDate = '2027-01-01';
+  assert.equal(result(f).drivers.vehicleEquity, 7900.01);
+  f.vehicles.answers.enhanced0 = 'yes';
+  assert.equal(result(f).drivers.vehicleEquity, 0);
+  assert.equal(result(f).drivers.vehicleSecuredTreatment, e.drivers.vehicleSecuredTreatment);
+  f.vehicles.items[0].payThroughPlan = 'no';
+  f.vehicles.items[0].monthlyPayment = '375';
+  assert.equal(result(f).drivers.vehicleDirect, 375);
+  assert.equal(result(f).drivers.vehicleSecuredTreatment, 0);
+});
+
+test('one-vehicle, pooled, joint, partial and third-party interests are allocated only once', () => {
+  const f = autoVehicles('Florida', [ownedCar('4000'), ownedCar('12000')]);
+  assert.equal(result(f).drivers.vehicleEquity, 11000);
+  f.state = 'Connecticut';
+  assert.equal(result(f).drivers.vehicleEquity, 9000);
+  f.vehicles.items[0].ownershipPercent = '50';
+  assert.equal(result(f).drivers.vehicleEquity, 7000);
+  f.vehicles.system = 'federal';
+  f.filingType = 'joint';
+  f.householdSize = '2';
+  assert.equal(result(f), null);
+  f.vehicles.items[0].spouseOwnershipPercent = '0';
+  Object.assign(f.vehicles.items[1], { ownershipPercent: '0', spouseOwnershipPercent: '100' });
+  assert.equal(result(f).drivers.vehicleEquity, 6975);
+  f.vehicles.items[0].spouseOwnershipPercent = '51';
+  assert.equal(result(f), null);
+  assert.ok(h.validateChapter13Step(4, f)['vehicle.0.ownershipPercent']);
+  f.vehicles.items = [ownedCar('40000', { ownershipPercent: '75', spouseOwnershipPercent: '25' })];
+  f.vehicles.vehicleCount = '1';
+  f.state = 'Arizona';
+  f.vehicles.system = 'state';
+  f.vehicles.answers = { enhanced0: 'no', enhanced1: 'no' };
+  assert.equal(result(f).drivers.vehicleEquity, 7000);
+});
+
+test('a modeled homestead determines domicile and system for the entire vehicle group', () => {
+  const nj = attachVehicle(homeowner('New Jersey', {}, { federalElection: 'yes' }), ownedCar('15000'));
+  assert.equal(result(nj).drivers.vehicleExemptions.rule.code, 'US');
+  assert.equal(result(nj).drivers.vehicleEquity, 9975);
+  const tx = attachVehicle(homeowner('Texas', {}, { land: 'yes' }), ownedCar('20000'));
+  tx.vehicles.system = 'federal';
+  tx.vehicles.answers = { family: 'single', eligible: 'yes', used: '41000' };
+  assert.equal(result(tx).drivers.vehicleEquity, 11000);
+  assert.equal(result(tx).drivers.vehicleExemptions.rule.code, 'TX');
+});
+
+test('uncertain domicile, missing answers and unavailable periods require a confirmed amount', () => {
+  const f = autoVehicles('Arizona', [ownedCar('24000', { ownershipPercent: '50', exemptAmount: '1000' })]);
+  for (const residency of ['', 'unsure', 'no', 'yes']) {
+    f.vehicles.residency = residency;
+    assert.equal(result(f), null);
+    assert.ok(Object.keys(h.validateChapter13Step(4, f)).length);
+  }
+  f.vehicles.answers.enhanced0 = 'unsure';
+  assert.equal(result(f), null);
+  f.vehicles.exemptionMode = 'manual';
+  assert.equal(result(f).drivers.vehicleEquity, 11000);
+  for (const amount of ['12000.01', '', '-100', '3.123', '1,25']) {
+    f.vehicles.items[0].exemptAmount = amount;
+    assert.equal(result(f), null);
+  }
+  f.filingDate = '2027-04-01';
+  context.refreshVehicles(f, 'filingDate');
+  assert.equal(result(f), null);
+  f.vehicles.items[0].exemptAmount = '0';
+  assert.equal(result(f).drivers.vehicleEquity, 12000);
+  assert.ok(result(f).drivers.vehicleExemptions.manual);
+});
+
+test('more than two vehicles require explicit allocations and no underwater offset', () => {
+  const f = autoVehicles('Florida', [ownedCar('5000'), ownedCar('16000'), vehicle()]);
+  assert.equal(result(f), null);
+  f.vehicles.items[0].exemptAmount = '0';
+  f.vehicles.items[1].exemptAmount = '5000';
+  assert.equal(result(f).drivers.vehicleEquity, 16000);
+  context.refreshVehicles(f, 'vehicles.items.0.value');
+  assert.equal(result(f), null);
+  assert.ok(f.vehicles.items.every(row => row.exemptAmount === ''));
+});
+
+test('state, filing type, exemption, home and vehicle changes invalidate prior answers', () => {
+  for (const path of ['state','filingDate','filingType','vehicles.vehicleCount','vehicles.system',
+    'vehicles.exemptionMode','primaryResidence.exemptionMode','vehicles.items.0.owed','vehicles.items.0.otherLiens']) {
+    const f = autoVehicles('Arizona', [ownedCar('20000', { exemptAmount: '2000' })], { enhanced0: 'yes' });
+    context.refreshVehicles(f, path);
+    assert.equal(Object.keys(f.vehicles.answers).length, 0);
+    assert.equal(f.vehicles.items[0].exemptAmount, '');
+    assert.equal(result(f), null);
+  }
+});
+
+test('underwater and surrendered loan treatment survives, wholesale values never replace secured claim values', () => {
+  const f = autoVehicles('Hawaii', [vehicle({ value: '22000', owed: '14000', planInterestRate: '0' })]);
+  assert.equal(result(f), null);
+  f.vehicles.items[0].wholesaleValue = '15000';
+  assert.equal(result(f).drivers.vehicleEquity, 7000);
+  assert.equal(result(f).drivers.vehicleSecuredTreatment, 14000);
+  f.vehicles.items[0] = vehicle({ keep: 'no', surrenderDeficiency: '4000' });
+  f.vehicles.residency = '';
+  assert.equal(result(f).drivers.vehicleEquity, 0);
+  assert.equal(result(f).totals.totalGeneralUnsecuredDebt, 104000);
+});
+
+test('combined home and vehicle equity is counted once before costs, priority claims and unsecured cap', () => {
+  const f = attachVehicle(homeowner('Arizona', { homeValue: '447600' }), ownedCar('25000'));
+  f.vehicles.answers.enhanced0 = 'no';
+  f.otherAssets.liquidationCosts = '2500';
+  Object.assign(f.taxes, { hasOtherPriorityDebts: 'yes', otherPriorityDebtAmount: '4000' });
+  const e = result(f);
+  assert.equal(e.drivers.grossNonExempt, 18500);
+  assert.equal(e.drivers.bestInterestFloor, 12000);
+  near(e.totals.requiredFeasiblePayment, 16000 / 36 / .92);
+  f.budget.projectedUnsecuredMonthly = '400';
+  assert.equal(result(f).totals.requiredUnsecuredPayment, 14400);
+  f.taxes.unsecuredNonpriorityDebtAmount = '8000';
+  assert.equal(result(f).drivers.bestInterestFloor, 8000);
+  assert.equal(result(f).totals.requiredUnsecuredPayment, 8000);
 });

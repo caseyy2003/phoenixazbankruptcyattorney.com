@@ -1,6 +1,6 @@
 # Vehicle Exemption Estimator
 
-The standalone route is `/vehicle-exemption-estimator`. The tools directory, Resources menu and home page link to it. The Chapter 7 and Chapter 13 calculators have no new dependencies.
+The standalone route is `/vehicle-exemption-estimator`. The tools directory, Resources menu and home page link to it. The Chapter 13 calculator uses the same rules. The Chapter 7 calculator is unchanged.
 
 ## How to use the shared code
 
@@ -9,6 +9,14 @@ The standalone route is `/vehicle-exemption-estimator`. The tools directory, Res
 - Pass one or two owned personal vehicles, each with the whole value and total secured payoff. Enter each filing owner's share as a percentage. A third party's share stays outside the calculation. Use wholesale values for the Hawaii and Massachusetts state scenarios.
 - Returned amounts are integer **cents**. Handle `error` before displaying any amount. When `review` is present, show equity only. Never coerce missing protection to zero or use an unknown amount as a Chapter 13 liquidation floor.
 - Collect the current rule's questions again after changing facts. General allowances require a confirmed amount reserved for vehicles. Texas uses the balance after other claimed personal property. A sole vehicle allowance chooses the largest eligible protection per owner, while shared pools are spent in input order. Arizona and Washington also compare combining spouses' allowances on a shared vehicle.
+
+## Chapter 13 plan payment calculator
+
+`lib/chapter13/vehicles.mjs` maps the plan’s state name, filing date, loan balances, other liens and ownership shares to one vehicle estimate. It reuses the domicile answer and exemption system when the calculator has already estimated a homestead. When the user enters their own protected amounts, they must verify that the same system applies across assets. For Hawaii and Massachusetts state rules the separate wholesale value bounds the exemption. It does not change the market value or the loan calculation.
+
+For three to twenty vehicles, dates outside the supported period or unresolved eligibility, use confirmed protected amounts for the entire group. The calculator cannot independently check a manual allocation against all potential exemptions. An explicit zero is valid. An unknown amount on positive equity blocks the plan estimate. Vehicles with no positive equity still go through the loan and surrender calculations.
+
+The input summary and printable results use the same per-vehicle breakdown. Only the uncovered total is converted from cents to dollars for the liquidation calculation. The existing plan calculations apply costs, priorities, the unsecured debt cap and projected disposable income separately.
 
 ## Limits and review
 
