@@ -9,6 +9,7 @@ import { getMedianForState, MEDIAN_STATES, MEDIAN_VERIFIED_AS_OF } from '../../l
 import { SUPPORTED_FROM } from '../../lib/means-test/tablePeriods';
 import { getIncomeLookbackPeriod } from '../../lib/means-test/dateHelpers';
 import { planHomestead, refreshHomestead } from '../../lib/chapter13/homestead.mjs';
+import { planVehicles, refreshVehicles } from '../../lib/chapter13/vehicles.mjs';
 import { federal } from '../../lib/exemptions/homestead.mjs';
 import { editDollars } from '../../lib/exemptions/currencyInput.mjs';
 import styles from './Chapter13PlanPaymentEstimator.module.css';
@@ -62,10 +63,11 @@ function CalculatorHeader() {
 }
 
 function NumberField({ label, value, onChange, helper, error, integer = false, path = '' }) {
-  const percent = /\.(ownershipPercent|planInterestRate|trusteePercent)$/.test(path);
+  const percent = /\.(ownershipPercent|spouseOwnershipPercent|planInterestRate|trusteePercent)$/.test(path);
   function changeNumber(event) {
     const field = event.currentTarget;
-    if (!path.startsWith('primaryResidence.') || integer || percent) {
+    if (path.startsWith('vehicles.items.') && percent) return onChange(field.value.trim());
+    if (!/^(primaryResidence|vehicles)\./.test(path) || integer || percent) {
       return onChange(field.value.replace(/,/g, '').trim());
     }
     const edit = editDollars(displayNumber(value), field.value, field.selectionStart, event.nativeEvent.inputType);
@@ -190,6 +192,78 @@ function PaymentBreakdown({ totals, drivers, months }) {
   );
 }
 
+function VehicleSummary({ result }) {
+  const { rule, rows, manual, equity, uncovered } = result;
+  const basis = !equity ? 'No positive vehicle equity' : manual ? 'Confirmed amounts you entered'
+    : rule.name + ' vehicle exemption';
+  return <div className={styles.homeSummary}>
+    <strong>{basis}</strong>
+    <dl className={styles.detailRows}>
+      {rows.map((row, i) => <React.Fragment key={i}>
+        <div><dt>Vehicle {i + 1} · Your share after loans and liens</dt><dd>{currency(row.equity / 100)}</dd></div>
+        <div><dt>Estimated protected equity</dt><dd>{currency(row.protected / 100)}</dd></div>
+        {rows.length > 1 && <div><dt>Remaining equity in vehicle {i + 1}</dt><dd>{currency(row.uncovered / 100)}</dd></div>}
+      </React.Fragment>)}
+      <div><dt>Vehicle equity used in the liquidation test</dt><dd>{currency(uncovered / 100)}</dd></div>
+    </dl>
+    {uncovered > 0 && <p>This equity may increase the minimum paid to unsecured creditors. It is not a monthly charge or a payment on your car loan.</p>}
+    {!manual && equity > 0 && <>
+      <p>{rule.note} Additional exemptions, including unused wildcard amounts, may change your result.</p>
+      <p>{rule.citation} · {rule.sources.map((url, i) =>
+        <React.Fragment key={url}>{i > 0 && ' · '}<a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./, '')}</a></React.Fragment>)}</p>
+    </>}
+  </div>;
+}
+
+function VehicleExemptionFields({ form, select, number }) {
+  const result = planVehicles(form);
+  const { rows, equity, manual, manualReason, lockedSystem, rule, questions, residency } = result;
+  if (!rows.length || rows.length !== form.vehicles.items.length) return null;
+  return (
+    <section className={styles.panel} aria-label="Vehicle exemptions">
+      <h4>How much vehicle equity is protected?</h4>
+      {equity > 0 && <>
+        <p className={styles.hint}>Your share after loans and liens is {currency(equity / 100)}.
+          {!manual && ' We consider your vehicles together so the same exemption isn’t used twice.'}</p>
+        {manualReason ? <p className={styles.callout}>{manualReason}</p> :
+          select('vehicles.exemptionMode', 'How should we calculate your vehicle exemption?',
+            [['estimate', 'Estimate it for me'], ['manual', 'Enter an amount']])}
+        {manual ? <>
+          <p className={styles.hint}>Use the same exemption system as your other property. Allocate any shared allowance only once across all vehicles.</p>
+          {rows.map((row, i) => row.equity > 0 && number(`vehicles.items.${i}.exemptAmount`,
+            `Vehicle ${i + 1} · Protected equity`,
+            `Enter the confirmed amount up to ${currency(row.equity / 100)}. Enter 0 only if none is protected.`))}
+        </> : <>
+          {lockedSystem ? <p className={styles.hint}>We used your permanent home answer and the same {lockedSystem === 'federal' ? 'federal' : form.state} exemption system as your home estimate.</p>
+            : select('vehicles.residency', `Has ${form.state} been your permanent home for all 730 days before filing?`,
+              [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']])}
+          {residency === 'yes' && <>
+            {result.canChoose && select('vehicles.system', 'Which exemption system are you using?',
+              [['state', form.state], ['federal', 'Federal']],
+              'Use one system for both spouses and all property. Check any amounts you entered manually.')}
+            {rule?.limit && result.uncovered == null && <p className={styles.hint}>{rule.name} base exemption · {currency(rule.limit)}. {rule.note}</p>}
+            {result.wholesale && rows.map((row, i) => row.equity > 0 && number(`vehicles.items.${i}.wholesaleValue`,
+              `Vehicle ${i + 1} · Wholesale resale value`, 'Use a wholesale guide for the exemption. Your original value still applies to the loan.'))}
+            {questions.map(q => {
+              const path = 'vehicles.answers.' + q.key;
+              if (!q.options) return number(path, q.label, q.key === 'used'
+                ? 'Enter the amount already claimed for other property. Enter 0 if none.'
+                : 'Use the amount still available after other property. Enter 0 if none remains.');
+              const options = Object.entries(q.options);
+              return select(path, q.label, q.options.yes ? options : [['', 'Choose an option'], ...options]);
+            })}
+          </>}
+          {result.review && <p role="status" className={styles.callout}>{result.review} Once you confirm the amount, choose “Enter an amount” above.</p>}
+        </>}
+        <p className={styles.hint}>For a separate comparison, open the <a href="/vehicle-exemption-estimator" target="_blank" rel="noreferrer">Vehicle Exemption Estimator</a>.</p>
+      </>}
+      <div aria-live="polite">
+        {result.uncovered != null && <VehicleSummary result={result} />}
+      </div>
+    </section>
+  );
+}
+
 function HomesteadSummary({ home, state }) {
   const { rule, period, equity, limit, covered, excess, status, county, minimumLimit } = home;
   const federalOnly = period?.kind === 'federalOption';
@@ -303,6 +377,10 @@ function Results({ estimate, data, resultRef }) {
         <h4>Home equity and your plan</h4>
         <HomesteadSummary home={drivers.homestead} state={data.state} />
       </>}
+      {drivers.vehicleExemptions.rows.length > 0 && <>
+        <h4>Vehicle equity and your plan</h4>
+        <VehicleSummary result={drivers.vehicleExemptions} />
+      </>}
       <h4>Major payment drivers over the plan term</h4>
       <ul style={{ paddingLeft: '1.2rem' }}>
         <li>Mortgage arrears to cure: {currency(drivers.homeArrearsToCure + drivers.otherRealEstateArrears)}</li>
@@ -340,7 +418,7 @@ function Results({ estimate, data, resultRef }) {
         {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1325/" target="_blank" rel="noreferrer">11 U.S.C. § 1325</a>
         {' · '}<a href="https://uscode.house.gov/us/usc/t11/s1322/" target="_blank" rel="noreferrer">11 U.S.C. § 1322</a>
         {' · '}<a href="https://uscode.house.gov/us/usc/t28/s586/" target="_blank" rel="noreferrer">28 U.S.C. § 586</a>
-        {drivers.homestead && <>{' · '}<a href={federal.source} target="_blank" rel="noreferrer">11 U.S.C. § 522</a></>}
+        {(drivers.homestead || drivers.vehicleExemptions.rows.length > 0) && <>{' · '}<a href={federal.source} target="_blank" rel="noreferrer">11 U.S.C. § 522</a></>}
         {data.state === 'Arizona' && <>{' · '}<a href="https://www.azb.uscourts.gov/rule-2084-4" target="_blank" rel="noreferrer">Arizona LBR 2084-4</a></>}
       </p>
       <p className={styles.callout}>This calculator provides an educational estimate only. It is not legal advice. Actual plan payments depend on your full financial picture, local court practice, trustee requirements, claims filed and other case-specific factors.</p>
@@ -377,7 +455,10 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
     setForm((previous) => {
       const next = copy(previous);
       if (path === 'filingType' || path === 'householdSize') {
-        if (path === 'filingType' && previous.filingType !== value) refreshHomestead(next, path);
+        if (path === 'filingType' && previous.filingType !== value) {
+          refreshHomestead(next, path);
+          refreshVehicles(next, path);
+        }
         return updateFilingHousehold(next, path, value);
       }
       const parts = path.split('.');
@@ -385,6 +466,7 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
       for (let i = 0; i < parts.length - 1; i += 1) obj = obj[parts[i]];
       obj[parts[parts.length - 1]] = value;
       refreshHomestead(next, path);
+      refreshVehicles(next, path);
       if (path.startsWith('budget.') && path !== 'budget.projectedUnsecuredMonthly') next.budgetConfirmed = false;
       return next;
     });
@@ -407,7 +489,8 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
       const next = copy(previous);
       next.vehicles.vehicleCount = value;
       if (/^\d+$/.test(value) && Number(value) <= 20) {
-        next.vehicles.items = Array.from({ length: Number(value) }, (_, i) => next.vehicles.items[i] || newVehicle());
+        next.vehicles.items = Array.from({ length: Number(value) }, (_, i) => next.vehicles.items[i] || newVehicle(next.filingType === 'joint'));
+        refreshVehicles(next, 'vehicles.vehicleCount');
       }
       return next;
     });
@@ -459,7 +542,7 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
       case 0: return <>
         <div className={styles.pair}>
           {select('state', 'What state do you live in?', [['', 'Select your state'], ...MEDIAN_STATES])}
-          {date('filingDate', 'Expected bankruptcy filing date', 'This date determines which income and homestead rules we use.', SUPPORTED_FROM)}
+          {date('filingDate', 'Expected bankruptcy filing date', 'This date determines which income and exemption rules we use.', SUPPORTED_FROM)}
         </div>
         {select('filingType', 'Will your spouse be filing bankruptcy with you?', [['individual', 'No, I am filing on my own'], ['joint', 'Yes, we are filing together']])}
         {number('householdSize', 'How many people are in your household?', 'Include yourself, your spouse if they live with you (even if they are not filing), and your dependents.', true)}
@@ -531,13 +614,21 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
       </>;
       case 4: return <>
         <NumberField label="How many vehicles do you own, including paid-off vehicles?" integer value={form.vehicles.vehicleCount}
-          onChange={changeVehicleCount} error={errors['vehicles.vehicleCount']} />
-        {form.vehicles.items.length > 0 && exemptionHelp}
+          helper="Include owned cars and trucks. Leave out leases." onChange={changeVehicleCount} error={errors['vehicles.vehicleCount']} />
         {form.vehicles.items.map((v, i) => {
           const path = `vehicles.items.${i}`;
           return <div key={i} className={styles.panel}>
             <h4>Vehicle {i + 1}</h4>
-            {assetFields(path, 'value', 'Current vehicle value')}
+            {number(`${path}.value`, 'Current vehicle value', 'Enter the value of the whole vehicle before subtracting any loans.')}
+            {form.filingType === 'joint' ? <>
+              <div className={styles.pair}>
+                {number(`${path}.ownershipPercent`, 'Your ownership share')}
+                {number(`${path}.spouseOwnershipPercent`, 'Your spouse’s ownership share')}
+              </div>
+              <p className={styles.hint}>For equal shares, enter 50 each. For one owner, enter 100 and 0. Confirm any community property rights.</p>
+            </> : number(`${path}.ownershipPercent`, 'Your ownership share',
+              'Use 100 if the whole vehicle belongs to you. Check community property rights if you are married.')}
+            {number(`${path}.otherLiens`, 'Other liens on this vehicle (if any)', 'Leave out the vehicle loan you enter below.')}
             {yn(`${path}.hasLoan`, 'Is there an outstanding vehicle loan?')}
             {yn(`${path}.keep`, 'Do you intend to keep this vehicle?')}
             {yes(v.hasLoan) && <>
@@ -559,6 +650,7 @@ export default function Chapter13PlanPaymentEstimator({ onStateChange }) {
             </>}
           </div>;
         })}
+        {form.vehicles.items.length > 0 && <VehicleExemptionFields form={form} select={select} number={number} />}
       </>;
       case 5: return <>
         {yn('taxes.owesTaxes', 'Do you owe taxes?')}
